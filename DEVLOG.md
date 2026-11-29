@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Telnet and web send the same bytes (task 14.7)
+**What happened:** a Kiro Crew worker added `tests/server/test_transport_parity.py`. The same seed and the same nine commands go once through the local Telnet server (raw mode, loopback) and once through the Lambda handler. After removing the Telnet-only raw note, the two byte streams are equal, with no Telnet control bytes. The web stream is also pinned in a golden file. P14 holds; no hypothesis failure.
+**Why it matters:** a judge on the web sees exactly what a Telnet purist sees, so the demo is a fair test of the game.
+**What we learned:** the prompts ("Username:", ">") belong to each client, so the test adds them the way the browser does.
+
 ### 2026-11-29 - [crew] CRT web terminal and local web server (tasks 14.4, 14.8)
 **What happened:** a Kiro Crew worker built `static/`: vendored xterm.js 6.0.0 (MIT, hashes recorded), a CRT page with scanlines, phosphor glow, a green/amber switch and a flicker that stops under `prefers-reduced-motion`, the fake Telnet banner, a masked password, backspace editing, 2400/9600/off pacing done only in the browser, `NO CARRIER` then a redial button, funny modem messages on network errors, and a visible text box for screen readers. The token lives in memory only. `make web` runs it locally against the same Lambda handler. Tests: a node test (6 cases, including a property that paced chunks joined equal the input bytes) and Python checks that fail if any script or style touches the server text (`replace`, `trim`, `text-transform`...). A smoke run of the real `terminal.js` against the local server walked login, handle, menu and a move. No hypothesis failure. Two small finds: `HTTPServer` spent 35 s resolving the host name on bind, so the dev server skips that; and `justify-content` matched my own "no `content:`" check, so the regex now needs a word edge. The screenshot was not captured: the browser tool refuses loopback addresses.
 **Why it matters:** judges see the BBS in a browser, and what they read is exactly what the engine sent.

@@ -123,7 +123,7 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - [x] 14.4 `static/`: xterm.js (vendored, license noted), CRT CSS, `terminal.js` with client-side baud pacing, fake telnet banner, `NO CARRIER` on `carrier_dropped` (R6.4, R7.2, R7.7)
   - [ ] 14.5 `infra/template.yaml`: Lambda (arm64, reserved concurrency), HTTP API, DynamoDB (PAY_PER_REQUEST, TTL `ttl`), S3, CloudFront with `/api/*`, SSM or env for secrets (R13.8)
   - [ ] 14.6 AWS Budgets alert in the template; check the daily cap works with a forced fallback (R13.5, R13.8)
-  - [ ] 14.7 `tests/server/test_transport_parity.py`: same seed and script through the Telnet adapter and the Lambda handler, equal bytes, plus a golden file (R7.6) - P14
+  - [x] 14.7 `tests/server/test_transport_parity.py`: same seed and script through the Telnet adapter and the Lambda handler, equal bytes, plus a golden file (R7.6) - P14
   - [x] 14.8 Check the CRT CSS/JS and baud pacing never alter bytes: no text transform in `static/` (R7.7)
   - [ ] 14.9 `docs/despliegue-aws.md` (Spanish): `sam build`, `sam deploy`, credentials as a user action, region, Bedrock access; README demo URL (R13.8)
   - [x] HUMAN GATE G4: lifted by the user on 2026-11-29 ("levantamos todos los gates"). Limits stay: no user-only credentials, pay-per-use under 15 USD, no AWS deletes, no push to main, no secrets in the repo.
