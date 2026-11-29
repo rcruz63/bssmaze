@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Hypothesis counterexample: CP437 text wider than 80 (P9)
+**What happened:** the user re-ran `make check` and one test failed, although my first report said green: the property test is random and had not hit the case. Shrunk example: a box holding 76 zeros plus a combining accent, in CP437. The accent counts as 0 columns, but CP437 has no such character and writes `?` (1 column), so the line grew to 81. The rule broken was P9 (every line at most 80 columns). Fix: text is now converted to the final charset before it is wrapped and measured (`representable` in `render/boxes.py`). The example is pinned with `@example`, and the render and session properties passed 3000 examples each over all charsets and both themes.
+**Why it matters:** 80 columns is a hard rule, and a green run is not proof for a random test.
+**What we learned:** measure what you send, not what you started with; run properties more than once before saying green.
+
 ### 2026-11-29 - [crew] First playable turn (task 7)
 **What happened:** after the user lifted G1, a Kiro Crew worker added the session facade (`server/session.py`, stateless per command: login, handle, bulletins, menu, turns), HMAC-signed tokens with expiry, login lockout, the strict request/response schema, the `Transport` Protocol and `scripts/play_local.py` (in-process, no network). Calls last 40 commands, then `NO CARRIER`. Combat is not wired (placeholder). A golden transcript pins the exact bytes. Hypothesis found no failure (P3, P9, P14 base, P16). A unit test did catch a real bug: the bare login screen returned a signed token, so anyone could skip the password; replies without a payload now carry no token.
 **Why it matters:** the whole BBS flow runs through the same render pipeline the web and Telnet will use.
@@ -164,14 +169,5 @@ Crew worker made the edits (R4.8-R4.10, R10.4-R10.6, P17, tasks 11.1, 13.1, 14.1
 **Why it matters:** a judge returning the next day would lose a carrier-drop save without a bucket.
 **What we learned:** a model id from any source, even a worker, is unverified until the key says so.
 
-### 2026-11-26 - [crew] Earlier decisions by the user
-**What happened:** reconstructed from the repo history, not from chat logs. The user defined
-the architecture and style rules (golden rule, 200-line files, no nested loops, Spanish
-comments), chose the Resurrection category, picked Gemini, a web demo with a login and
-Cloud Run, and asked for the `run-tests-on-save` and `validate-story-graph` hooks. A crew
-worker wrote the files; the user kept the decisions.
-**Why it matters:** shows which choices were human and which were drafted by the agent.
-**What we learned:** the user decides, the crew drafts and checks.
-
 ### Older entries
-Moved to [`docs/devlog/archive-01.md`](docs/devlog/archive-01.md): 2026-11-26, from "Spec aligned" back to "Project bootstrap".
+Moved to [`docs/devlog/archive-01.md`](docs/devlog/archive-01.md): 2026-11-26, from "Spec aligned" back to "Project bootstrap", plus "Earlier decisions by the user".

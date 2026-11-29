@@ -56,6 +56,7 @@ def test_same_input_gives_same_bytes_in_every_charset() -> None:
 @settings(max_examples=100, deadline=None)
 @given(st.lists(blocks, max_size=4), options)
 @example([Text(role=Role.BODY, text="漢" * 90)], RenderOptions())
+@example([Box(role=Role.TITLE, text="0" * 76 + "\u0300")], RenderOptions(charset=Charset.CP437))
 def test_p9_p14_every_line_fits_and_output_is_deterministic(
     view: list[Block], opts: RenderOptions
 ) -> None:

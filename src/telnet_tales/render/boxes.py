@@ -35,6 +35,11 @@ def encode_text(text: str, charset: Charset) -> bytes:
     return text.encode(ENCODINGS[charset], errors="replace")
 
 
+def representable(text: str, charset: Charset) -> str:
+    """Aplica la sustitución `?` antes de medir: el ancho se calcula sobre el texto final (P9)."""
+    return encode_text(text, charset).decode(ENCODINGS[charset])
+
+
 def inner_width(lines: list[str], title: str, max_width: int) -> int:
     limit = max_width - BOX_PADDING
     widest = max(map(visible_width, [*lines, ""]))

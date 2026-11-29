@@ -41,3 +41,12 @@ style (200-line files, no nested loops, Spanish comments), retro terminal, testi
 with tests, `.kiro/` committed and guarded against `.gitignore`.
 **Why it matters:** the hackathon requires `.kiro/` in the public repo.
 **What we learned:** guard the rule with a hook, not with memory.
+
+### 2026-11-26 - [crew] Earlier decisions by the user
+**What happened:** reconstructed from the repo history, not from chat logs. The user defined
+the architecture and style rules (golden rule, 200-line files, no nested loops, Spanish
+comments), chose the Resurrection category, picked Gemini, a web demo with a login and
+Cloud Run, and asked for the `run-tests-on-save` and `validate-story-graph` hooks. A crew
+worker wrote the files; the user kept the decisions.
+**Why it matters:** shows which choices were human and which were drafted by the agent.
+**What we learned:** the user decides, the crew drafts and checks.
