@@ -1,0 +1,27 @@
+# Envío al hackathon: índice
+
+Todo lo que va a Devpost está en inglés. Este índice está en español.
+
+| Archivo | Para qué sirve |
+|---|---|
+| `devpost.md` | Todos los campos del formulario de Devpost, listos para pegar |
+| `testing-instructions.md` | Campo *testing instructions* (solo jueces). Lleva `<USER>` y `<PASSWORD>`: pon los valores reales de `~/.telnet_tales/demo-credentials.txt` solo en Devpost |
+| `video-script.md` | Guion del vídeo (menos de 3:00), comandos y consejos de grabación |
+| `blog-post.md` | Entrada de blog (premio Bonus Blog). Publícala en dev.to, Medium o Hashnode |
+| `social-post.md` | Tres textos que empiezan con `#KiroweenHackathon26` (premio Social Blitz) |
+| `checklist-status.md` | Cada requisito con su estado (HECHO o ACCIÓN TUYA) y el comando exacto |
+
+## Qué tienes que hacer, en orden
+1. **Antes de las 21:00 (España) del martes 1 dic:** pide los créditos de Kiro (el plazo cierra a las 12:00 del Pacífico).
+2. Subir `static/` al bucket (comandos en `checklist-status.md`, paso 1). Un agente no puede escribir en S3.
+3. Redesplegar la Lambda para que la demo tenga la pantalla de título, los boletines y `map` (`make package` y `sam deploy`, ver `docs/despliegue-aws.md`).
+4. Abrir la URL de la demo en un navegador real y seguir `testing-instructions.md`. Es lo primero que hay que mirar: la página y el CSP no se han visto en un navegador real.
+5. Confirmar el correo de SNS ("Subscription Confirmation") para que las alarmas avisen.
+6. Abrir una pull request de `feature/kiro_config` a `main` y fusionarla tú. Comprobar que `main` sigue teniendo `.kiro/` y `LICENSE`.
+7. Comprobar en GitHub que el repositorio es público y que *About* muestra la licencia MIT (hoy responde 200 sin login).
+8. Grabar el vídeo con `video-script.md` (música y efectos libres de derechos) y subirlo a YouTube.
+9. Publicar el blog y una publicación social; guardar sus enlaces.
+10. Rellenar los enlaces en `devpost.md`, pegar el login en *testing instructions* y enviar. Tu meta: lunes 1 dic. Plazo máximo: jueves 4 dic, 23:00 (GMT+1).
+
+Opcional: formulario de Anthropic (solo para modelos Claude; la demo usa Nova Lite y funciona sin él).
+"Best Kiro Crew App" probablemente no aplica (es para apps creadas como apps de Kiro Crew); decides tú.

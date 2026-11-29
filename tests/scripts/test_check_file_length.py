@@ -22,3 +22,10 @@ def test_generated_and_cache_files_are_ignored(tmp_path: Path) -> None:
     (tmp_path / ".venv").mkdir()
     write_lines(tmp_path / ".venv" / "lib.py", HARD_LIMIT + 50)
     assert find_violations(tmp_path) == {}
+
+
+def test_package_build_output_is_ignored(tmp_path: Path) -> None:
+    # `make package` deja código de terceros en build/ y dist/: no cuenta para el límite.
+    (tmp_path / "build" / "package").mkdir(parents=True)
+    write_lines(tmp_path / "build" / "package" / "vendor.py", HARD_LIMIT + 50)
+    assert find_violations(tmp_path) == {}

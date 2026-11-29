@@ -5,7 +5,11 @@ description = "AI-powered interactive fiction in the style of 1980s BBS door gam
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.7", "pyyaml>=6.0"]
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "telnetlib3>=5.0.3",
+]
 
 [dependency-groups]
 dev = [
@@ -14,7 +18,17 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.10",
     "types-pyyaml",
+    "pytest-timeout>=2.4.0",
 ]
+llm = [
+    "boto3>=1.44.13",
+    "google-genai>=3.6.1",
+]
+
+# `llm` queda fuera del zip de Lambda (boto3 ya viene en su runtime; el SDK de Gemini pesa mucho);
+# `uv sync` lo instala por defecto para pruebas locales, `list_models` y el smoke test.
+[tool.uv]
+default-groups = ["dev", "llm"]
 
 [build-system]
 requires = ["hatchling"]
@@ -26,6 +40,10 @@ packages = ["src/telnet_tales"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "scripts"]
+# Ninguna prueba legítima pasa de unos segundos: un cuelgue debe fallar con la pila, no bloquear.
+# El método "thread" funciona aunque el hilo principal esté atascado y no atienda señales.
+timeout = 60
+timeout_method = "thread"
 
 [tool.ruff]
 line-length = 100
@@ -52,3 +70,7 @@ files = ["src", "tests", "scripts"]
 mypy_path = ["src", "scripts"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true

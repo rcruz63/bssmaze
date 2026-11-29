@@ -1,0 +1,196 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Telnet Tales - demo publica con topes de coste (ADR 0011)
+
+# Solo servicios de pago por uso: sin NAT, sin ALB, sin WAF, sin concurrencia aprovisionada.
+# Los secretos llegan como parametros NoEcho desde un archivo local ignorado por git.
+
+Parameters:
+  AuthSecret: {Type: String, NoEcho: true, MinLength: 24, Description: Clave HMAC de los tokens}
+  WebPassword: {Type: String, NoEcho: true, MinLength: 24, Description: Contrasena de la demo}
+  AlarmEmail: {Type: String, Default: rpublico@gmail.com, Description: Correo de alarmas (confirmar SNS)}
+  # Tope de ejecuciones simultaneas; el pool de la cuenta queda muy por encima de 100.
+  ReservedConcurrency: {Type: Number, Default: 5}
+
+Globals:
+  Function:
+    Tags:
+      project: telnet-tales
+
+Resources:
+  # Una sola tabla: guardados, contador diario de LLM y bloqueo de login (ADR 0009).
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+      Tags:
+        - {Key: project, Value: telnet-tales}
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-handler
+      RetentionInDays: 7
+
+  Handler:
+    Type: AWS::Serverless::Function
+    DependsOn: FunctionLogs
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-handler
+      CodeUri: ../../dist/telnet-tales.zip
+      Handler: telnet_tales.server.lambda_handler.handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 15
+      ReservedConcurrentExecutions: !Ref ReservedConcurrency
+      Environment:
+        Variables:
+          STATE_TABLE_NAME: !Ref Table
+          AUTH_SECRET: !Ref AuthSecret
+          WEB_USER: judge
+          WEB_PASSWORD: !Ref WebPassword
+          LLM_PROVIDER: bedrock
+          BEDROCK_MODEL_ID: us.amazon.nova-lite-v1:0
+          # AWS_REGION lo define Lambda solo (nombre reservado): no se puede fijar aqui.
+          SESSION_LLM_CALL_CAP: "30"
+          DAILY_LLM_CALL_CAP: "300"
+          LLM_DISABLED: "0"
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt Table.Arn
+            # El perfil us.* enruta a varias regiones: permiso sobre el perfil y sobre el
+            # modelo base exacto en cualquier region. Nada mas.
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource:
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0
+      Events:
+        Command:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Path: /api/command, Method: POST}
+
+  # Estrangulamiento compartido por todos los clientes: rafaga 10, 5 por segundo.
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings: {ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5}
+      Tags: {project: telnet-tales}
+
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      Tags:
+        - {Key: project, Value: telnet-tales}
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig: {Name: !Sub "${AWS::StackName}-oac", OriginAccessControlOriginType: s3, SigningBehavior: always, SigningProtocol: sigv4}
+
+  # Cache corta (60 s) para que un cambio de la pagina se vea pronto.
+  StaticCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub ${AWS::StackName}-static-60s
+        DefaultTTL: 60
+        MinTTL: 0
+        MaxTTL: 300
+        ParametersInCacheKeyAndForwardedToOrigin: {EnableAcceptEncodingGzip: true, EnableAcceptEncodingBrotli: true, CookiesConfig: {CookieBehavior: none}, HeadersConfig: {HeaderBehavior: none}, QueryStringsConfig: {QueryStringBehavior: none}}
+
+  SecurityHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub ${AWS::StackName}-security
+        SecurityHeadersConfig:
+          StrictTransportSecurity: {AccessControlMaxAgeSec: 31536000, IncludeSubdomains: true, Override: true}
+          ContentTypeOptions: {Override: true}
+          ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      Tags:
+        - {Key: project, Value: telnet-tales}
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2and3
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_100
+        Origins:
+          - {Id: site, DomainName: !GetAtt SiteBucket.RegionalDomainName, OriginAccessControlId: !GetAtt OriginAccessControl.Id, S3OriginConfig: {OriginAccessIdentity: ""}}
+          - Id: api
+            DomainName: !Sub ${Api}.execute-api.${AWS::Region}.amazonaws.com
+            CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2]}
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: !Ref StaticCachePolicy
+          ResponseHeadersPolicyId: !Ref SecurityHeaders
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            # CachingDisabled y AllViewerExceptHostHeader (API Gateway necesita su propio Host).
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !Ref SecurityHeaders
+
+  # Solo esta distribucion puede leer el bucket.
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition: {StringEquals: {"AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"}}
+
+  # Alarmas por correo. El presupuesto mensual `telnet-tales-monthly` ya existe aparte.
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Tags: [{Key: project, Value: telnet-tales}]
+      Subscription: [{Protocol: email, Endpoint: !Ref AlarmEmail}]
+
+  InvocationsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties: {AlarmDescription: "Mas de 2000 invocaciones en una hora", Namespace: AWS/Lambda, MetricName: "Invocations", Dimensions: [{Name: FunctionName, Value: !Ref Handler}], Statistic: Sum, Period: 3600, EvaluationPeriods: 1, Threshold: 2000, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!Ref AlarmTopic]}
+
+  ErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties: {AlarmDescription: "Mas de 20 errores de Lambda en 5 minutos", Namespace: AWS/Lambda, MetricName: "Errors", Dimensions: [{Name: FunctionName, Value: !Ref Handler}], Statistic: Sum, Period: 300, EvaluationPeriods: 1, Threshold: 20, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!Ref AlarmTopic]}
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties: {AlarmDescription: "Mas de 20 respuestas 5xx de la API en 5 minutos", Namespace: AWS/ApiGateway, MetricName: "5xx", Dimensions: [{Name: ApiId, Value: !Ref Api}], Statistic: Sum, Period: 300, EvaluationPeriods: 1, Threshold: 20, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!Ref AlarmTopic]}
+
+Outputs:
+  CloudFrontUrl:
+    Value: !Sub https://${Distribution.DomainName}
+  ApiUrl:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Value: !Ref Table
+  BucketName:
+    Value: !Ref SiteBucket
+  FunctionName:
+    Value: !Ref Handler

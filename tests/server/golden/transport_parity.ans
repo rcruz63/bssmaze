@@ -1,0 +1,76 @@
+[1;92m┌─────────────────────────────────────────────────────┐[0m
+[1;92m│     .-.         *** THE TELNET TALES BBS ***        │[0m
+[1;92m│    (o o)        ===============================     │[0m
+[1;92m│    | O \        An AI-narrated door game            │[0m
+[1;92m│     \   \       Sysop: the ghost. Speed: 2400 baud. │[0m
+[1;92m│      `~~~'      Please do not feed the carrier.     │[0m
+[1;92m└─────────────────────────────────────────────────────┘[0m
+[92mSummoning the ghost of 1980s dial-up BBS doors to run AI-powered[0m
+[92minteractive fiction. Connect at 2400 baud, explore ASCII labyrinths,[0m
+[92mand pray the SysOp doesn't drop your carrier mid-combat.[0m
+Username: Password: [92mCarrier detected. Welcome to the board. Keep your arms inside the modem.[0m
+[92mType HELP at any time.[0m
+[32mEnter your handle (letters and digits, up to 16, e.g. ANA):[0m
+> [92m┌─ SysOp bulletins ───────────────────────────────────────────────┐[0m
+[92m│ Rule 1: be nice to the hatch. It remembers. Rule 2: see rule 1. │[0m
+[92m│ Tonight only: 2400 baud, now with 12% more patience.            │[0m
+[92m└─────────────────────────────────────────────────────────────────┘[0m
+[1;92mDoor games[0m
+[32m[1] The Haunted Maze[0m
+[32m[Q] Hang up[0m
+[92mYour choice:[0m
+> [92mA new call begins. Your handle is ana. The SysOp pretends he knew.[0m
+[92mType HELP for commands. The SysOp thinks you will need it.[0m
+[1;92mThe Rusty Gate[0m
+[32m+----------------------------------------------+[0m
+[32m|  *** THE HAUNTED MAZE ***   door game v0.9   |[0m
+[32m|  SysOp: ghost    Callers today: 0            |[0m
+[32m+----------------------------------------------+[0m
+[32mA rusted gate hums with static. A sign reads: CONNECTING... (since 1987).[0m
+[32mBeyond it, a hall waits in the dark.[0m
+[32mExits: north[0m
+> [1;92mThe Rusty Gate[0m
+[32m+----------------------------------------------+[0m
+[32m|  *** THE HAUNTED MAZE ***   door game v0.9   |[0m
+[32m|  SysOp: ghost    Callers today: 0            |[0m
+[32m+----------------------------------------------+[0m
+[32mA rusted gate hums with static. A sign reads: CONNECTING... (since 1987).[0m
+[32mBeyond it, a hall waits in the dark.[0m
+[32mExits: north[0m
+
+[92mHP 20/20 | Call time left: 39 turns[0m
+> [32mYou shuffle on through the dark. The dark does not mind.[0m
+[1;92mThe Dark Hall[0m
+[32mCold air smells of hot dust and cold coffee. A lantern hangs on a hook,[0m
+[32mwith a note: BORROWED FROM THE SYSOP. PLEASE RETURN. (He will know.)[0m
+[32mA stair goes down into the black. A passage leads east.[0m
+[32mExits: south, east, down[0m
+[32mYou see: lantern[0m
+
+[92mHP 20/20 | Call time left: 38 turns[0m
+> [32mYou take the lantern. The SysOp looks away.[0m
+
+[92mHP 20/20 | Call time left: 37 turns[0m
+> [32mYou carry: lantern.[0m
+
+[92mHP 20/20 | Call time left: 36 turns[0m
+> [32mCommands: go <way>, look, take <item>, inventory, help, quit.[0m
+[32mIn a fight: attack (hit, fight) or flee (run). Nothing else works.[0m
+[32mPuzzles: search, hint (3 per call), answer <words> or say <words>.[0m
+[32mmap: draws the rooms you have visited. It costs no turn.[0m
+[92mSettings (they only change how the board looks):[0m
+[32m/green   green phosphor colors.[0m
+[32m/amber   amber phosphor colors.[0m
+[32m/en      system texts in English.[0m
+[32m/es      system texts (menus, prompts, help) in Spanish.[0m
+[32m         Story text stays in English by design.[0m
+[32m/ascii   draw boxes and symbols with plain ASCII (+ - |) for[0m
+[32m         terminals that cannot show box-drawing characters.[0m
+[32m/utf8    back to the nicer box-drawing characters.[0m
+[32m/restart wipe your saved call and start a new game.[0m
+
+[92mHP 20/20 | Call time left: 35 turns[0m
+> [1;91mThere is no such way out. The wall is very sure about it.[0m
+
+[92mHP 20/20 | Call time left: 34 turns[0m
+> [1;91mNO CARRIER[0m

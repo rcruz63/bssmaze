@@ -19,3 +19,6 @@ htmlcov/
 saves/
 *.log
 .DS_Store
+.aws-sam/
+infra/*.local.*
+infra/demo/*.local.*
