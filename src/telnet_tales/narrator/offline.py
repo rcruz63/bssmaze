@@ -5,11 +5,11 @@ from telnet_tales.narrator.parser import interpret_text
 from telnet_tales.narrator.provider import NarrationContext
 
 EVENT_TEMPLATES = {
-    "moved": "You move on through the dark.",
+    "moved": "You shuffle on through the dark. The dark does not mind.",
     "took": "You take the {item}.",
     "inventory": "You carry: {item}.",
     "help": "The SysOp whispers: try go, look, take, inventory or quit.",
-    "quit": "You reach for the hangup key.",
+    "quit": "You reach for the hangup key. Dramatic pause.",
 }
 
 

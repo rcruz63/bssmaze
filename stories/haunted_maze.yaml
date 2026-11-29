@@ -10,7 +10,7 @@ encounters:
     damage: 2
     flavor_hint: bones that click like a modem dialing, and just as impatient
   - id: sysop_ghost
-    name: The SysOp's Ghost
+    name: SysOp's Ghost
     hit_points: 10
     attack_bonus: 3
     damage: 3

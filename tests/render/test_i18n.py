@@ -38,4 +38,5 @@ def test_unknown_key_is_an_error() -> None:
 
 
 def test_every_text_fits_80_columns() -> None:
-    assert max(len(text) for text in load_catalog("en").values()) <= 78
+    for locale in ("en", "es-ES"):  # Humor incluido: la broma también cabe en 78 columnas.
+        assert max(len(text) for text in load_catalog(locale).values()) <= 78
