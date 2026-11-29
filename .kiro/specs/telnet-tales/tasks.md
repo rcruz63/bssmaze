@@ -116,35 +116,37 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - Verify: `make check`
 
 ## Day 4 - Mon 30 Nov: web terminal and AWS deploy
-- [ ] 14. Web terminal and serverless deploy (ADR 0010)
+- [ ] 14. Web terminal and serverless deploy (ADR 0010) - open until the user uploads `static/` (14.10)
   - [x] 14.1 `server/dynamo_state.py`: `DynamoStateStore` on one table; `ConditionExpression` budget, lockout with TTL, lazy `boto3`; fake client tests (R10.5, R13.3, R13.5) - P15, P16, P17
   - [x] 14.2 `server/lambda_handler.py` (thin): parse `CommandRequest`, call the facade, return `CommandResponse`; client IP from the HTTP API event (R7.2, R7.5, R7.9)
   - [x] 14.3 `make package`: `.zip` with `uv pip install --target --python-platform aarch64-manylinux2014` (pydantic, pyyaml; no boto3), plus `src/` and `stories/`; check the size (R13.8)
   - [x] 14.4 `static/`: xterm.js (vendored, license noted), CRT CSS, `terminal.js` with client-side baud pacing, fake telnet banner, `NO CARRIER` on `carrier_dropped` (R6.4, R7.2, R7.7)
   - [x] 14.5 `infra/template.yaml`: Lambda (arm64, reserved concurrency), HTTP API, DynamoDB (PAY_PER_REQUEST, TTL `ttl`), S3, CloudFront with `/api/*`, SSM or env for secrets (R13.8)
-  - [ ] 14.6 AWS Budgets alert in the template; check the daily cap works with a forced fallback (R13.5, R13.8)
+  - [x] 14.6 AWS Budgets alert in the template; check the daily cap works with a forced fallback (R13.5, R13.8)
+    - Verified with fakes, no AWS calls: `tests/server/test_lambda_llm.py::test_exhausted_daily_cap_stops_every_call` (cap 0), `::test_daily_cap_of_two_allows_exactly_two_calls` (cap 2), `::test_provider_error_falls_back_to_offline_and_the_game_goes_on` (forced fallback), plus the P15 property `tests/server/test_stores.py::test_p15_budget_never_exceeds_cap` and `tests/server/test_dynamo_state.py` (cap 0 pinned with `@example`).
+    - Not in the template: the AWS Budgets alert is the existing account budget `telnet-tales-monthly` (10 USD, e-mail), documented in `docs/despliegue-aws.md`.
   - [x] 14.7 `tests/server/test_transport_parity.py`: same seed and script through the Telnet adapter and the Lambda handler, equal bytes, plus a golden file (R7.6) - P14
   - [x] 14.8 Check the CRT CSS/JS and baud pacing never alter bytes: no text transform in `static/` (R7.7)
   - [x] 14.9 `docs/despliegue-aws.md` (Spanish): `sam build`, `sam deploy`, credentials as a user action, region, Bedrock access; README demo URL (R13.8)
   - [x] HUMAN GATE G4: lifted by the user on 2026-11-29 ("levantamos todos los gates"). Limits stay: no user-only credentials, pay-per-use under 15 USD, no AWS deletes, no push to main, no secrets in the repo.
-  - [ ] 14.10 `sam deploy` to the real account; verify `BEDROCK_MODEL_ID` with `list_models`; credentials into the Devpost testing-instructions field (not in the repo)
+  - [ ] 14.10 USER ACTION pending: upload `static/` to the bucket (commands in `docs/submission/checklist-status.md` and `docs/despliegue-aws.md`), then open the URL in a real browser (page and CSP not yet verified). The stack itself is deployed. `sam deploy` to the real account; verify `BEDROCK_MODEL_ID` with `list_models`; credentials into the Devpost testing-instructions field (not in the repo)
   - [ ] DEVLOG entry added
   - Verify: `make check`; open the CloudFront URL in a browser
 
 ## Day 5 - Tue 1 Dec: polish, demo, submission prep
 - [x] HUMAN GATE G3: lifted by the user on 2026-11-29 ("levantamos todos los gates").
-- [ ] 15. Polish
-  - [ ] 15.1 SysOp bulletins, ANSI title screen, ASCII maze map art
-  - [ ] 15.2 Playtest full story on 2400 baud; fix pacing
-  - [ ] DEVLOG entry added
-- [ ] 16. Submission assets
-  - [ ] 16.1 README: screenshots, demo URL, Kiro usage section (R12.4)
+- [x] 15. Polish
+  - [x] 15.1 SysOp bulletins, ANSI title screen, ASCII maze map art
+  - [x] 15.2 Playtest full story on 2400 baud; fix pacing (`scripts/playtest_baud.py`: 29 s at 2400, 7 s at 9600; `/baud off` hint added)
+  - [x] DEVLOG entry added
+- [ ] 16. Submission assets (open: 16.2 is a user action)
+  - [x] 16.1 README: screenshots, demo URL, Kiro usage section (R12.4)
   - [x] HUMAN GATE G5: lifted by the user on 2026-11-29 ("levantamos todos los gates").
-  - [ ] 16.2 Demo video script and recording (< 3 min)
-  - [ ] 16.3 Blog post and social post draft (#KiroweenHackathon26)
-  - [ ] 16.4 Walk `#submission-checklist` steering file (demo credentials in Devpost, Telnet shown in video)
-  - [ ] DEVLOG entry added
-  - Verify: `make check` on a fresh clone
+  - [ ] 16.2 Demo video script and recording (< 3 min). Script done in `docs/submission/video-script.md`; USER ACTION: record and upload to YouTube.
+  - [x] 16.3 Blog post and social post draft (#KiroweenHackathon26)
+  - [x] 16.4 Walk `#submission-checklist` steering file (demo credentials in Devpost, Telnet shown in video)
+  - [x] DEVLOG entry added
+  - [x] Verify: `make check` on a fresh clone (450 passed, 1 skipped; `.kiro` present, not ignored; no secrets; see `docs/submission/checklist-status.md`)
 
 ## Buffer - Wed 2 to Fri 4 Dec
 Bugs, video re-take, publishing posts, submit by Thu 3 Dec to leave margin.

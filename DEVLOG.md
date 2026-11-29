@@ -11,7 +11,7 @@ drop your carrier mid-combat. BBS door games were small, strange and social; an 
 can give them a narrator again, if something strict keeps the rules fair.
 
 ## What it does
-Planned (nothing playable yet): a Telnet BBS door game, "The Haunted Maze". You dial
+A Telnet BBS door game, "The Haunted Maze" (13 rooms, a riddle, two fights). You dial
 in, pick a handle, read SysOp bulletins and enter a door menu. An LLM narrates and
 reads free-text commands; the Python engine alone changes the game. Signature
 feature: the **carrier drop**. The engine may cut your line mid-combat, saves the
@@ -33,15 +33,16 @@ the same bytes.
   ([ADR 0008](docs/adr/0008-dos-transportes-una-tuberia.md)).
 
 ## Challenges we ran into
-Expected, not yet met: keeping an LLM useful while it has no power over state;
-80 columns with ANSI colors; making a random carrier drop testable. Real failures
-will be written in the Log, with the property-test counterexample.
+Keeping an LLM useful while it has no power over state; 80 columns with ANSI colors
+(hypothesis broke our wrapper twice); making a random carrier drop testable; a rare
+hang in the checks that we could not reproduce. Details, with counterexamples, are in the Log.
 Already hit: Gemini model ids from our notes conflict and are unverified; ids now come
 only from `GEMINI_MODEL` and `BEDROCK_MODEL_ID`, and are checked with a list command.
 
 ## Accomplishments that we're proud of
-So far, only the foundation: steering, spec, hooks that run real scripts with tests,
-and a story-graph validator. No game result is claimed yet.
+A playable game on Telnet and on a web terminal (451 tests, mypy strict), the carrier drop
+with exact resume, and a public AWS demo with layered cost caps. Honest gaps: the demo page
+upload and a real-browser check are still a user step; the video is not recorded yet.
 
 ## What we learned
 - Writing the rules down first (steering, EARS, properties) made decisions cheap.
@@ -49,9 +50,9 @@ and a story-graph validator. No game result is claimed yet.
 - More lessons go here as the Log grows.
 
 ## What's next
-Engine core and seeded dice, story loader, offline narrator, renderer, Telnet and
-web transport, combat, carrier drop, the Bedrock/Gemini narrator chain, the AWS deploy, demo video.
-Plan and dates: [`tasks.md`](.kiro/specs/telnet-tales/tasks.md).
+Record the demo video, upload the web page, open the pull request into `main` and submit.
+After the hackathon: the 2d6 combat variant and more stories. Plan:
+[`tasks.md`](.kiro/specs/telnet-tales/tasks.md).
 
 ## Kiro Workflow
 | Feature | Use |
@@ -70,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 
 ## Log
 Newest first.
+
+### 2026-11-29 - [crew] Final phase: README, fresh-clone check, submission drafts (tasks 16.1, 16.3, 16.4)
+**What happened:** the user was away and asked for the last phase to run alone. A Kiro Crew worker rewrote the README for judges (pitch, Kiro usage table, real findings, mermaid diagram, quickstart, screenshots as SVG captures of real output in `docs/img/`), and wrote the Devpost drafts in `docs/submission/` (all fields, testing instructions with `<USER>` and `<PASSWORD>` placeholders only, a 2:45 video script, a blog post, three social posts, a status checklist, and a Spanish index). Fresh clone with `--no-hardlinks`: `uv sync` and `make check` pass (450 passed, 1 skipped: the packaging test needs `make package`); `.kiro/` is present and `git check-ignore -v .kiro` prints nothing; no tracked file over 1 MB; `dist/` and `infra/*.local.*` are not tracked; no AWS key patterns; the demo password and auth secret appear neither in the tree nor in the history (the scan printed no values). The GitHub repo answers 200 without login. The demo page answers 403 until the user uploads `static/`; the API answers 200.
+**Why it matters:** what a judge sees first is the README and the demo, and now both are written from facts we checked.
+**What we learned:** the status of the world outside the repo (public repo, demo URL) has to be read again on the day, not remembered.
 
 ### 2026-11-29 - [crew] Full-story playtest at 2400 and 9600 baud (task 15.2)
 **What happened:** `scripts/playtest_baud.py` plays the winning path in process (login, handle, menu, the lantern, the skeleton, the iron key, the ghost, the exit) and counts the bytes of every screen. A line sends 10 bits per byte. Numbers from a real run: **7060 bytes** in total (21 steps); at **2400 baud that is 29 s, at 9600 baud 7 s**. The intro alone (title screen, login, handle with bulletins and menu, first room: 2387 bytes) takes **9.9 s at 2400** and **2.5 s at 9600**. A test fails if the intro goes over 12 s at 2400 or the whole run over 15 s at 9600. We kept 2400 as the default, because the slow modem is the joke, and added a visible hint for judges: the page and the first lines of the terminal say `type /baud off to skip the modem` (the command already existed).
@@ -141,35 +147,9 @@ Newest first.
 **Why it matters:** the crew can now touch story text and tone, and keep going while the user is away.
 **What we learned:** a lifted gate and a safety limit are different things; the limits are written down so they survive the gates.
 
-### 2026-11-29 - [crew] Carrier drop (task 12) and tasks 11-12 approved
-**What happened:** the user said "Adelante con las Tareas 11 y 12": the user approved tasks 11 and 12 (gates G3, G4 and G5 stay closed). Task 11 only lacked its log entry; resume and "an ending clears the save" already had tests. Task 12: `engine/carrier.py` decides the drop at the start of each fight round (`DROP_CHANCE = 0.08` in `combat_tuning.py`). The decision depends only on seed and draw count and spends exactly one draw. A dropped round is not played: the fight is saved as it was, the player sees line noise, `+++ATH0` and `NO CARRIER`, and the call ends with `carrier_dropped`. Calling again with the same handle resumes the same round with the same dice ("Carrier restored"). `/drop` forces it, but only with `TELNET_TALES_DEV=1`. Tests: hypothesis for P12 (save, load, continue equals continue), extremes 0 and 1, P4; a loopback Telnet test; a golden transcript. No counterexample found.
-**Why it matters:** this is the signature feature, and it shows the state lives in the engine, not in the connection.
-**What we learned:** a separate value from seed and draw count keeps the d20 stream untouched, so old games and goldens did not change.
-
-### 2026-11-29 - [crew] Playtest findings: handle prompt, nc diamonds, carried item
-**What happened:** the user played the local Telnet server and found three real problems. (1) The prompt was only
-"Enter your handle:", so `help` and `1` became handles and the menu then looked like help never worked. (2) With
-`nc` the screen starts with diamonds: those are Telnet negotiation bytes (0xFF) that `nc` prints because it is not
-a Telnet client, and `nc` also shows the password; macOS no longer ships `telnet`. (3) In a resumed game
-`take lantern` said "Nothing like that here." although the player already carried it. A Kiro Crew worker fixed all
-three: the prompt states the rule with an example, command words are refused, `help` works at the prompt and in the
-menu; `--raw` / `make telnet-raw` sends no negotiation (loopback test: no 0xFF byte); a new rejection says "You
-already carry the X." Only system strings changed; the story text is untouched (gate G3). The golden transcripts
-changed on purpose. One old test that expected `item_not_here` for a carried item now expects the new reason.
-**Why it matters:** first impressions decide whether a judge keeps playing.
-**What we learned:** a prompt must say what is expected; and test clients (`nc`) are not Telnet clients.
-
-### 2026-11-29 - [crew] Combat (task 10)
-**What happened:** `engine/combat.py` resolves rounds with the seeded dice only: attack (d20 + brawn against the enemy defense, fixed damage), flee (d20 + luck >= 12), enemy strike after the player. Encounters start when a node with an unbeaten enemy is entered; move, take and use are refused in a fight; winning sets a `defeated:` flag, losing moves the player to the defeat ending. `GameState` gained a `combat` field (old saves still load). Hypothesis: P4 bounds, same seed same log, bounded rounds, a won fight never leaves the player dead. One unrelated counterexample appeared in the width test (P9): `'00\U00011d95'` at width 2, a zero-width mark that `unicodedata.combining()` does not flag, so the test's own length heuristic failed, not `visible_width`. The test now uses the Mn/Me categories and pins the case. Simulating 2000 seeds with plain `attack`: the skeleton never wins, the ghost wins about 13%, so about 87% of full runs win.
-**Why it matters:** the game now has stakes, and the carrier drop (task 12) has a pure round function to hook into.
-**What we learned:** the defeat ending reuses the story node `trapped` ("Lost in the Static"); a combat-specific defeat text is a story change, so it waits for gate G3.
-
-### 2026-11-29 - [crew] Gate G2 lifted for Task 10 (combat)
-**What happened:** the user played the local Telnet server ("Lo probé, va bien") and said "Adelante con la Tarea 10, combate". G2 is lifted for combat only. G3, G4 and G5 stay closed.
-**Why it matters:** combat balance is the user's call; every number sits in one place so it can be tuned.
-**What we learned:** the user plays each step before lifting the next gate.
-
 ### Older entries
+Moved to [`docs/devlog/archive-05.md`](docs/devlog/archive-05.md): 2026-11-29 entries from "Carrier drop (task 12)" back to "Gate G2 lifted for Task 10".
+
 Moved to [`docs/devlog/archive-04.md`](docs/devlog/archive-04.md): 2026-11-29 entries from "Local Telnet server and baud throttle" back to "Human gate G1 lifted".
 
 Moved to [`docs/devlog/archive-03.md`](docs/devlog/archive-03.md): 2026-11-27 entries from "Hypothesis counterexample in the wrapper" back to "Actions and rules".
