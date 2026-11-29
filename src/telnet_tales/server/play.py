@@ -37,7 +37,9 @@ async def outcome_blocks(
 ) -> tuple[Block, ...]:
     """Convierte el resultado del motor en pantalla; el texto del narrador no toca el estado."""
     if result.rejection is not None:
-        return (line(f"reject.{result.rejection.reason.value}", locale, Role.DANGER),)
+        rejection = result.rejection
+        item = rejection.detail.replace("_", " ")
+        return (line(f"reject.{rejection.reason.value}", locale, Role.DANGER, item=item),)
     kinds = {event.kind for event in result.events}
     if "help" in kinds:
         return screens.help_screen(locale)

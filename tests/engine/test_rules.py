@@ -52,7 +52,7 @@ def test_stat_requirement() -> None:
 def test_taken_item_is_gone_from_node() -> None:
     state, _ = apply_action(make_game(), act("take", "lamp"), STORY)
     _, again = apply_action(state, act("take", "lamp"), STORY)
-    assert again.rejection and again.rejection.reason == RejectionReason.ITEM_NOT_HERE
+    assert again.rejection and again.rejection.reason == RejectionReason.ALREADY_CARRIED
     assert state.player.inventory == ("lamp",)
 
 
@@ -102,3 +102,20 @@ def test_p4_p5_bounds_hold_after_any_sequence(script: list[ProposedAction]) -> N
 def test_p2_same_script_same_final_state(script: list[ProposedAction]) -> None:
     # P2: mismas acciones y misma semilla dan el mismo estado final.
     assert run(make_game(), script) == run(make_game(), script)
+
+
+def test_take_of_a_carried_item_says_already_carried() -> None:
+    state, _ = apply_action(make_game(), act("take", "iron key"), STORY)
+    again, result = apply_action(state, act("take", "iron key"), STORY)
+    assert result.rejection and result.rejection.reason == RejectionReason.ALREADY_CARRIED
+    assert result.rejection.detail == "iron_key" and again == state
+
+
+@given(state=st.just(make_game()), target=st.sampled_from(["iron key", "lamp", "x", "north"]))
+@settings(max_examples=100, deadline=None)
+def test_property_p3_second_take_never_changes_state(state: GameState, target: str) -> None:
+    # P3: un rechazo deja el estado igual; el segundo `take` nunca duplica el objeto.
+    once, _ = apply_action(state, act("take", target), STORY)
+    twice, result = apply_action(once, act("take", target), STORY)
+    assert twice == once and twice.player.inventory.count(target.replace(" ", "_")) <= 1
+    assert result.ok is False

@@ -25,6 +25,7 @@ class RejectionReason(StrEnum):
     NO_SUCH_EXIT = "no_such_exit"
     REQUIREMENT_NOT_MET = "requirement_not_met"
     ITEM_NOT_HERE = "item_not_here"
+    ALREADY_CARRIED = "already_carried"
     INVENTORY_FULL = "inventory_full"
     NOT_AVAILABLE = "not_available"
     IN_COMBAT = "in_combat"
@@ -34,6 +35,7 @@ class RejectionReason(StrEnum):
 class Rejection(FrozenModel):
     reason: RejectionReason
     message: str
+    detail: str = ""  # Dato para el texto del jugador (p. ej. el objeto), sin lógica.
 
 
 class GameEvent(FrozenModel):
@@ -48,8 +50,9 @@ class ActionResult(FrozenModel):
     events: tuple[GameEvent, ...] = ()
 
 
-def reject(reason: RejectionReason, message: str) -> ActionResult:
-    return ActionResult(ok=False, rejection=Rejection(reason=reason, message=message))
+def reject(reason: RejectionReason, message: str, detail: str = "") -> ActionResult:
+    rejection = Rejection(reason=reason, message=message, detail=detail)
+    return ActionResult(ok=False, rejection=rejection)
 
 
 def parse_proposed_action(data: object) -> ProposedAction | Rejection:

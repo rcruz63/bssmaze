@@ -63,6 +63,9 @@ def _take(state: GameState, action: ProposedAction, story: Story) -> tuple[GameS
     wanted = normalize(action.target or "")
     present = visible_items(state, story.nodes[state.node_id])
     if wanted not in present:
+        if wanted in state.player.inventory:
+            # Distinguir "ya lo llevas" de "no está": evita confundir al jugador (playtest).
+            return state, reject(RejectionReason.ALREADY_CARRIED, "Already carried.", wanted)
         return state, reject(RejectionReason.ITEM_NOT_HERE, "Nothing like that here.")
     if len(state.player.inventory) >= MAX_INVENTORY:
         return state, reject(RejectionReason.INVENTORY_FULL, "Your pack is full.")
