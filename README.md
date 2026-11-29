@@ -57,6 +57,16 @@ Planned: `uv run telnet-tales` then `telnet localhost 2323` (or `nc localhost 23
 and the web client against a local HTTP handler. Deploy: `sam build && sam deploy`
 (see [`docs/despliegue-aws.md`](docs/despliegue-aws.md); `make package` arrives with task 14.3).
 
+## Play locally (first playable turn)
+```bash
+uv run python scripts/play_local.py          # login: guest / guest (local dev only)
+uv run python scripts/play_local.py --seed 7 --saves ./my-saves
+```
+It runs the session facade in-process: no network, no sockets, offline narrator. It is a dev
+tool, not the product transport (real Telnet is task 8). Try `look`, `go north`, `take lantern`,
+`inventory`, `help`, `quit`, plus `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`. Combat is not
+wired yet. Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
+
 ## Demo and LLM
 LLM chain: Amazon Bedrock first, Gemini as fallback, then a deterministic offline
 narrator, with per-session and daily call caps (ADR 0006). Model ids are read only
