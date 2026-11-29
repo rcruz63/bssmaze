@@ -65,7 +65,7 @@ Dec is buffer for submission (deadline 4 Dec).
 - [ ] 7. Session facade, auth and HTTP schema (transport-neutral)
   - [ ] 7.1 `server/session.py`: facade `handle_command(store, request) -> response`, stateless per command: login, handle, bulletins, menu, turn (R8.1, R7.9)
   - [ ] 7.2 Call time limit counted in the token and `NO CARRIER` (R8.2, R8.3)
-  - [ ] 7.3 `server/transport.py`: `Transport` Protocol (read_line, write_bytes, close) used only by the local Telnet adapter (R7.5)
+  - [x] 7.3 `server/transport.py`: `Transport` Protocol (read_line, write_bytes, close) used only by the local Telnet adapter (R7.5)
   - [x] 7.4 `server/auth.py`: credentials from env, `hmac.compare_digest`, HMAC-signed token with expiry, lockout via `LoginAttempts`, injectable clock (R13.1-R13.4, R13.7) - P16
   - [x] 7.5 `server/schema.py`: `CommandRequest` / `CommandResponse` (`extra="forbid"`, 200-char text cap) (R7.8)
   - [ ] DEVLOG entry added
