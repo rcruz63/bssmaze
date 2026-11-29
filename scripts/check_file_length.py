@@ -6,7 +6,11 @@ from pathlib import Path
 HARD_LIMIT = 200  # Límite duro: un archivo más largo ya mezcla responsabilidades.
 SOFT_LIMIT = 150  # Objetivo: avisar antes de llegar al límite duro.
 CHECKED_SUFFIXES = {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".sh"}
-IGNORED_DIRS = {".git", ".venv", "__pycache__", ".mypy_cache", ".ruff_cache", ".pytest_cache"}
+# `build` y `dist` los genera `make package` con código de terceros: no se pueden dividir.
+IGNORED_DIRS = {
+    *(".git", ".venv", "__pycache__", ".mypy_cache", ".ruff_cache", ".pytest_cache"),
+    *("build", "dist"),
+}
 IGNORED_FILES = {"uv.lock"}  # Archivo generado: no se puede dividir.
 HYPOTHESIS_DIR = ".hypothesis"
 

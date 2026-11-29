@@ -14,7 +14,16 @@ from telnet_tales.narrator.turn import LlmGate
 from telnet_tales.server.auth import AuthConfig
 from telnet_tales.stories.loader import load_story
 
-DEFAULT_STORY_PATH = Path(__file__).resolve().parents[3] / "stories" / "haunted_maze.yaml"
+
+def find_story_path() -> Path:
+    # En el repo la historia está dos niveles sobre `src/`; en el zip de Lambda, junto a
+    # `telnet_tales/` en la raíz del paquete. Se usa la primera ruta que exista.
+    here = Path(__file__).resolve()
+    candidates = [parent / "stories" / "haunted_maze.yaml" for parent in here.parents[2:4]]
+    return next((path for path in candidates if path.exists()), candidates[-1])
+
+
+DEFAULT_STORY_PATH = find_story_path()
 DEFAULT_CALL_LIMIT = 40  # Turnos por llamada (R8.2): se cuentan en turnos, no en segundos.
 
 

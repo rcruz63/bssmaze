@@ -1,4 +1,4 @@
-.PHONY: telnet telnet-raw check test lint format typecheck scripts smoke-deploy
+.PHONY: telnet telnet-raw check test lint format typecheck scripts smoke-deploy package web
 
 check: lint typecheck test scripts
 
@@ -32,3 +32,7 @@ telnet-raw:
 # Despliegue de humo (tarea S1). La subida de index.html es manual, ver docs/despliegue-aws.md.
 smoke-deploy:
 	cd infra && sam build && sam deploy --no-confirm-changeset
+
+# Zip de la Lambda (tarea 14.3): dist/telnet-tales.zip, arm64, sin boto3.
+package:
+	uv run python scripts/build_package.py
