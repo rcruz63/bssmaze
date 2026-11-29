@@ -7,10 +7,15 @@
 Kiroween 2026 entry, category **Resurrection**. Built between 30 Oct and 4 Dec 2026
 with [Kiro](https://kiro.dev). No pre-existing code was reused.
 
-**Status:** foundation committed (steering, specs, hooks, tooling). Game code
-follows the plan in [`tasks.md`](.kiro/specs/telnet-tales/tasks.md).
+**Live demo:** https://d12yfjxeuwko19.cloudfront.net (a BBS-style login protects it;
+the credentials are in the Devpost testing instructions, visible only to judges).
 
-_Screenshot: coming with the demo (task 16.1)._
+## Screenshots
+Text captured from the real game output (the web terminal paints exactly these bytes).
+
+| Title screen and menu | `map` command | First fight |
+|---|---|---|
+| ![Title screen](docs/img/title-screen.svg) | ![Map](docs/img/map-command.svg) | ![Fight](docs/img/first-fight.svg) |
 
 ## The idea
 A text adventure that behaves like a Telnet BBS door game: login screen, SysOp
@@ -18,116 +23,116 @@ bulletins, 80 columns, green or amber phosphor, simulated modem speed. An LLM
 narrates and understands free-text commands, but **the Python engine is the only
 thing that can change the game**. The LLM proposes, the engine disposes.
 
-Signature feature: **carrier drop.** The SysOp may cut your line mid-combat. Your
-state is saved; call back and the fight resumes.
+**Signature feature: carrier drop.** In a fight, the engine may cut your line
+(8% per round, drawn from the seeded game RNG). The game is saved, you see
+`+++ATH0` and `NO CARRIER`, and when you call back with the same handle the same
+round resumes with the same dice.
 
 ## How Kiro was used
 | Kiro feature | What we did | Where |
 |---|---|---|
-| **Specs** | EARS requirements, design with 17 correctness properties for property tests, ordered tasks with day markers | [`.kiro/specs/telnet-tales/`](.kiro/specs/telnet-tales/) |
-| **Steering** | Always-on product/tech/structure, architecture golden rule, code style, retro terminal rules, testing, git; `fileMatch` for `engine/**`; manual submission checklist | [`.kiro/steering/`](.kiro/steering/) |
-| **Hooks** | `run-tests-on-save` (ruff fix + pytest), format + file-length, no-nested-loops, `validate-story-graph`, engine test reminder, task gate (`make check`), devlog reminder, `.kiro`-not-ignored guard | [`.kiro/hooks/`](.kiro/hooks/) |
-| **Devlog** | `DEVLOG.md` is the build diary; steering rule `devlog.md` and hook `devlog-reminder` make the agent log each milestone and each property-test failure | [`DEVLOG.md`](DEVLOG.md) |
-| **Strategy** | Vertical slice first (engine, offline narrator, renderer, Telnet) before the LLM | [`tasks.md`](.kiro/specs/telnet-tales/tasks.md) |
-| **Agent rules** | Same rules for any agent | [`AGENTS.md`](AGENTS.md) |
+| **Specs** | EARS requirements (R1-R13), a design with 17 correctness properties (P1-P17, plus P18 for the map), and ordered tasks with day markers and a `Verify` command per task | [requirements](.kiro/specs/telnet-tales/requirements.md), [design](.kiro/specs/telnet-tales/design.md), [tasks](.kiro/specs/telnet-tales/tasks.md), [AWS design](.kiro/specs/telnet-tales/design-aws.md) |
+| **Steering** | 13 files: always-on product, tech, structure, the golden rule (LLM never mutates state), code style (200-line files, no nested loops), retro terminal rules, testing, git, devlog, human gates; `fileMatch` for `engine/**`; a manual `#submission-checklist` | [`.kiro/steering/`](.kiro/steering/) |
+| **Hooks** | `run-tests-on-save` (ruff fix + pytest), `quality-on-save` (format, file length, no nested loops), `validate-story-graph` (story YAML), `engine-property-tests-reminder` (an engine edit needs hypothesis tests), `task-done-gate` (`make check` after every task), `devlog-reminder`, `kiro-not-ignored` (`.kiro` must stay committed) | [`.kiro/hooks/`](.kiro/hooks/), scripts in [`scripts/`](scripts/) |
+| **Human gates** | Hard stops where the author plays the game before the next step (G1 to G5). A gate lifts only by a message from the user, and each lift is logged | [`human-gates.md`](.kiro/steering/human-gates.md) |
+| **Property-based tests** | `hypothesis` on engine rules and on the renderer. They found real bugs, listed below | [`tests/`](tests/) |
+| **Kiro Crew workflow** | The author worked with Mate, a Kiro Crew bot, and its workers. Each request, decision and correction is a `[crew]` entry in the DEVLOG | [`DEVLOG.md`](DEVLOG.md) |
+| **Agent rules** | One `AGENTS.md` for any coding agent | [`AGENTS.md`](AGENTS.md) |
 
-Hooks are backed by real scripts with tests: [`scripts/`](scripts/).
+### Real findings from property tests and checks
+- **P9, soft hyphen:** hypothesis shrank a width failure to `"00\u00ad"` at width 2: a
+  zero-width character that many terminals draw as one column. The wrapper now drops
+  control and format characters.
+- **P9, CP437 widths:** a box with 76 zeros plus a combining accent was 81 columns wide in
+  CP437, which writes `?` for the accent. Text is now converted to the final charset
+  before it is measured.
+- **Daily budget at cap 0:** reading the DynamoDB condition showed that
+  `attribute_not_exists OR x < cap` lets one call through at cap 0. Fixed and pinned with `@example`.
+- **File store race:** hunting a flaky hang in `make check` we found that two saves of the
+  same handle shared one temp file and could crash. A thread test now fails without the fix.
+- Hypothesis also caught a wrong test of ours (a combining-mark heuristic), fixed in the test.
+
+The full story, with dates, is in [`DEVLOG.md`](DEVLOG.md).
 
 ## Architecture
 ```mermaid
 flowchart LR
-  Client[Web terminal / local Telnet] --> Server[server: Lambda or Telnet]
-  Server --> Narrator[narrator: Bedrock, Gemini or offline]
-  Server --> Engine[engine: rules + state]
-  Server --> Render[render: 80 cols, ANSI]
-  Server --> Store[(StateStore: DynamoDB)]
+  Browser[Web terminal: xterm.js CRT] -->|POST /api/command| CF[CloudFront]
+  CF --> Lambda[Lambda handler]
+  Telnet[telnet / nc, local] --> Adapter[Telnet adapter]
+  Adapter --> Facade
+  Lambda --> Facade[Session facade]
+  Facade --> Narrator[narrator: Bedrock, Gemini or offline]
+  Facade --> Engine[engine: rules, dice, state]
+  Facade --> Render[render: 80 cols, 16 colors, baud]
+  Facade --> Store[(StateStore: DynamoDB or files)]
   Narrator -->|ProposedAction| Engine
   Stories[stories: YAML] --> Engine
 ```
-The local Telnet adapter and the Lambda HTTP handler share one render pipeline and one session facade, so both send the same bytes. Deployment diagram: [design-aws.md](.kiro/specs/telnet-tales/design-aws.md).
-Details: [design.md](.kiro/specs/telnet-tales/design.md). Spanish docs and ADRs are in [`docs/`](docs/).
+Telnet and the web handler share one session facade and one render pipeline, so both send
+the same bytes (a parity test checks it). Details: [design.md](.kiro/specs/telnet-tales/design.md),
+[design-aws.md](.kiro/specs/telnet-tales/design-aws.md), ADRs in [`docs/adr/`](docs/adr/).
+
+## Repository structure
+```
+src/telnet_tales/
+  engine/    pure rules and state (no I/O, no LLM, no clock)
+  narrator/  LLM chain (Bedrock, Gemini), prompts, guard, offline narrator
+  stories/   YAML loader and graph validator
+  server/    session facade, Telnet adapter, Lambda handler, stores
+  render/    80-column wrapper, themes, boxes, baud throttle, i18n catalogs
+stories/     "The Haunted Maze" (YAML data)
+static/      web terminal (xterm.js vendored, CRT CSS, baud pacing)
+infra/       SAM templates for the AWS demo
+tests/       pytest + hypothesis, mirrors src/
+scripts/     repo-rule checkers used by hooks and `make check`
+docs/        Spanish docs, ADRs, screenshots
+.kiro/       specs, steering, hooks (committed on purpose)
+```
 
 ## Quickstart
 ```bash
 uv sync
-make check          # ruff, mypy --strict, pytest + hypothesis, repo rules
-cp .env.example .env   # optional: LLM_PROVIDER and model ids; works offline without it
+make check          # ruff, mypy --strict, pytest + hypothesis, repo rules (451 tests)
+make telnet         # local Telnet on 127.0.0.1:2323 at 2400 baud; login guest / guest
+telnet localhost 2323     # or: make telnet-raw  and  nc localhost 2323
+make web            # CRT web terminal on http://127.0.0.1:8080 (guest / guest)
 ```
-Telnet (local only): see below. Planned: the web client against a local HTTP handler. Deploy: `sam build && sam deploy`
-(see [`docs/despliegue-aws.md`](docs/despliegue-aws.md); `make package` arrives with task 14.3).
+Everything works offline with no API key. To try the LLM narrator copy `.env.example`
+to `.env` and set `LLM_PROVIDER` and the model id (see ADR 0006). In the game type
+`help`; try `look`, `go north`, `take lantern`, `map`, `hint`.
 
-## Telnet server (local only, for the video demo)
-```bash
-make telnet                                   # 127.0.0.1:2323 at 2400 baud
-make telnet BAUD=9600 PORT=2400               # other speed or port
-uv run python -m telnet_tales.server.telnet --port 2323 --baud off   # no pacing
-telnet localhost 2323     # real client: hides the password (macOS: brew install telnet)
-make telnet-raw           # no Telnet negotiation, for: nc localhost 2323
-```
-Login is guest / guest (dev only). `nc` is not a Telnet client: against the normal server it prints the
-negotiation bytes as `��` and shows the password you type. `make telnet-raw` sends no negotiation, so
-the diamonds are gone, but the password stays visible. Use `telnet` for the real-looking demo.
-It listens on 127.0.0.1 only and is never deployed. `--baud 0` or `off` turns the line-speed
-pacing off. Options: `--saves DIR`, `--max-sessions N`, `--idle SECONDS`, `--seed N`.
-Set `WEB_USER` and `WEB_PASSWORD` to change the login. Details (Spanish):
-[`docs/telnet-local.es.md`](docs/telnet-local.es.md).
+Try the carrier drop fast: `TELNET_TALES_DEV=1 make telnet`, walk to the fight
+(`go north`, `take lantern`, `go down`, `go east`) and type `/drop`.
 
-## Web terminal (CRT)
-`make web` serves the CRT terminal at http://127.0.0.1:8080 (login `guest` / `guest`, offline
-narrator). It calls the same Lambda handler as the deployed demo. Scanlines, phosphor glow,
-green/amber switch, 2400/9600/off baud pacing in the browser, `NO CARRIER` and redial.
-The server text is painted byte for byte; only the pace changes. `make package` builds
-`dist/telnet-tales.zip` for Lambda. Details: [`docs/terminal-web.es.md`](docs/terminal-web.es.md).
-Third party: xterm.js 6.0.0 (MIT), vendored in `static/vendor/` with its hashes.
+## Game notes
+- **Map:** `map` draws only the rooms you have visited; it costs no turn.
+- **Hidden exits and riddles:** `search`, `hint` (3 per call), `answer <words>`.
+- **Settings:** `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`, `/restart`.
+- **Speed:** 2400 baud is the default (the slow modem is the joke). In the web terminal
+  type `/baud off` to skip the modem. The full winning path is 7060 bytes: 29 s at 2400
+  baud and 7 s at 9600 (`uv run python scripts/playtest_baud.py`).
 
-## Carrier drop (signature feature)
-In a fight, the engine draws the drop at the start of each round (`DROP_CHANCE = 0.08` in
-`engine/combat_tuning.py`). On a drop the game is saved, you see `+++ATH0` and `NO CARRIER`, and the
-line closes. Dial in again with the same handle: the same fight resumes, same round, same dice.
-To feel it fast: `TELNET_TALES_DEV=1 uv run python scripts/play_local.py --seed 7`, walk to the fight
-(`go north`, `take lantern`, `go down`, `go east`, `go north`), then type `/drop`. The command exists
-only with that env var (also works with `TELNET_TALES_DEV=1 make telnet`); it is never set in production.
-
-## Play locally (first playable turn)
-```bash
-uv run python scripts/play_local.py          # login: guest / guest (local dev only)
-uv run python scripts/play_local.py --seed 7 --saves ./my-saves
-```
-It runs the session facade in-process: no network, no sockets, offline narrator. It is a dev
-tool, not the product transport (real Telnet is task 8). Try `look`, `go north`, `take lantern`,
-`inventory`, `help`, `quit`, plus `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`, and
-`/restart` (wipes your save, new game, same handle). Saves are one JSON per handle in
-`<tmp>/telnet_tales` (or `--saves DIR`); finishing the game (an ending) clears the save. Combat works: reach the
-Ossuary (`go north`, `take lantern`, `go down`, `go east`) and use `attack` or `flee`. The
-rules are dice only; numbers live in `engine/combat_tuning.py` and the story encounters.
-Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
-
-## Hidden exits, riddles and hints
-Some exits are hidden: they are not listed under `Exits:` until the engine reveals
-them. Read the room, then try `answer <words>` (or `say <words>`) on a riddle,
-`search` on a suspicious spot, or `hint` (3 per call, each one clearer). Try the
-Riddle Hatch: `go north`, `go east`, `go north`, `go north`, then `answer keyboard`.
-The engine compares the normalized answer; the narrator only tells the story.
-
-## Demo and LLM
-LLM chain: Amazon Bedrock first, Gemini as fallback, then a deterministic offline
-narrator, with per-session and daily call caps (ADR 0006). Model ids are read only
-from `BEDROCK_MODEL_ID` and `GEMINI_MODEL`; list the ids your account or key can use with
-`uv run python -m telnet_tales.narrator.list_models`. The documented default is
-`BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0` (works without forms); Claude Haiku 4.5 is
-optional once the Anthropic use-case form is submitted in the Bedrock console.
-The public demo is the web terminal only, behind a login. Demo URL:
-https://d12yfjxeuwko19.cloudfront.net (credentials are provided to the judges in the
-Devpost testing instructions). It runs serverless on AWS: S3 + CloudFront, API Gateway HTTP API,
-Lambda and DynamoDB, described by one SAM template (ADR 0010). Kiro is an AWS product
-and we have AWS credits; the hackathon gives no bonus for AWS. Real Telnet runs locally
-and in the video, not in the cloud. Saves live in DynamoDB with a TTL, so a carrier-drop
-resume works the next day (ADR 0009). Cloud Run and Lightsail are documented alternatives.
+## Demo and cost control
+The public demo is serverless on AWS: S3 and CloudFront, an HTTP API, one Lambda and one
+DynamoDB table, described by one SAM template ([ADR 0010](docs/adr/0010-serverless-aws.md),
+[ADR 0011](docs/adr/0011-demo-publica-topes.md)). The LLM chain is Amazon Bedrock, then
+Gemini, then the offline narrator, with per-session and daily call caps and a kill switch.
+Real Telnet runs locally and in the video, not in the cloud. Deploy guide (Spanish):
+[`docs/despliegue-aws.md`](docs/despliegue-aws.md).
 
 ## Rules in one glance
 - The LLM never mutates state; every action is validated by the engine.
 - Files under 200 lines, zero nested loops, strict typing: enforced by scripts and hooks.
 - Comments and `/docs` in Spanish; game text in English.
 
+## Third party
+xterm.js 6.0.0 (MIT), vendored in `static/vendor/` with its hashes. Python dependencies
+are listed in `pyproject.toml` and `uv.lock`.
+
 ## License
 [MIT](LICENSE) (c) The Telnet Tales contributors.
+
+## Credits
+Built by Raul de la Cruz with Kiro and Kiro Crew (the bot Mate and its workers), for
+Kiroween 2026.
