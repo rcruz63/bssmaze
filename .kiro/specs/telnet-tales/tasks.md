@@ -67,7 +67,7 @@ Dec is buffer for submission (deadline 4 Dec).
   - [ ] 7.2 Call time limit counted in the token and `NO CARRIER` (R8.2, R8.3)
   - [ ] 7.3 `server/transport.py`: `Transport` Protocol (read_line, write_bytes, close) used only by the local Telnet adapter (R7.5)
   - [ ] 7.4 `server/auth.py`: credentials from env, `hmac.compare_digest`, HMAC-signed token with expiry, lockout via `LoginAttempts`, injectable clock (R13.1-R13.4, R13.7) - P16
-  - [ ] 7.5 `server/schema.py`: `CommandRequest` / `CommandResponse` (`extra="forbid"`, 200-char text cap) (R7.8)
+  - [x] 7.5 `server/schema.py`: `CommandRequest` / `CommandResponse` (`extra="forbid"`, 200-char text cap) (R7.8)
   - [ ] DEVLOG entry added
   - Verify: `make check` (facade tested with `MemoryStore`, no sockets)
 - [ ] 8. Telnet server (local only, never deployed, ADR 0010)
