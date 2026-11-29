@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] State stores first (tasks 11.1 and 11.2)
+**What happened:** a Kiro Crew worker did only the two store subtasks, because the session facade is tested with `MemoryStore`: Protocols `SaveStore`, `DailyBudget`, `LoginAttempts`, the `StateStore` composition, `SaveGame`, `MemoryStore` and `FileStore` (one JSON per handle, corrupt file moved to `.bad`, atomic write). Handles must match `[A-Za-z0-9_-]{1,16}` before they reach a path or key. P11, P15, P16, P17 pass; no hypothesis failure.
+**Why it matters:** the Lambda will be stateless, so these few methods are the only thing that joins two requests.
+**What we learned:** the rest of task 11 (resume) and the DynamoDB store stay open on purpose.
+
 ### 2026-11-29 - [crew] Human gate G1 lifted
 **What happened:** the user wrote "Proceded con la tarea 7!" in chat, which lifts gate G1 (playtest feel, before the session facade). The marker in `tasks.md` is ticked with the date. Gates G2 to G5 stay in force.
 **Why it matters:** the first playable turn is built with the user present, as the gate asked.

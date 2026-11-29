@@ -91,8 +91,8 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - [ ] DEVLOG entry added
   - Verify: `make check`
 - [ ] 11. State stores and resume
-  - [ ] 11.1 `server/saves.py`, `server/budget_store.py`, `server/login_attempts.py`: tiny Protocols `SaveStore` (load, save, delete), `DailyBudget`, `LoginAttempts`; `server/state.py`: `StateStore` composition (R10.4) - ADR 0009
-  - [ ] 11.2 `SaveGame` and `MemoryStore`, `FileStore`: JSON per handle, validation, `.bad` quarantine, in-memory atomic budget (R10.1-R10.3, R10.5) - P11, P15, P16, P17
+  - [x] 11.1 `server/saves.py`, `server/budget_store.py`, `server/login_attempts.py`: tiny Protocols `SaveStore` (load, save, delete), `DailyBudget`, `LoginAttempts`; `server/state.py`: `StateStore` composition (R10.4) - ADR 0009
+  - [x] 11.2 `SaveGame` and `MemoryStore`, `FileStore`: JSON per handle, validation, `.bad` quarantine, in-memory atomic budget (R10.1-R10.3, R10.5) - P11, P15, P16, P17
   - [ ] DEVLOG entry added
   - Verify: `make check`
 
