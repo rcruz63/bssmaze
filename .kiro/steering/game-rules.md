@@ -21,4 +21,4 @@ inclusion: always
 - **Call time limit:** each call lasts N turns (default 40), counted in turns,
   not wall clock, so tests are deterministic.
 - **Allowed action types:** move, look, take, use, attack, flee, inventory,
-  help, quit. Anything else is rejected with an in-fiction message.
+  help, quit, answer, search, hint. Anything else is rejected with an in-fiction message.

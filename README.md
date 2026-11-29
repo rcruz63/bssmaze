@@ -94,6 +94,13 @@ Ossuary (`go north`, `take lantern`, `go down`, `go east`) and use `attack` or `
 rules are dice only; numbers live in `engine/combat_tuning.py` and the story encounters.
 Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
 
+## Hidden exits, riddles and hints
+Some exits are hidden: they are not listed under `Exits:` until the engine reveals
+them. Read the room, then try `answer <words>` (or `say <words>`) on a riddle,
+`search` on a suspicious spot, or `hint` (3 per call, each one clearer). Try the
+Riddle Hatch: `go north`, `go east`, `go north`, `go north`, then `answer keyboard`.
+The engine compares the normalized answer; the narrator only tells the story.
+
 ## Demo and LLM
 LLM chain: Amazon Bedrock first, Gemini as fallback, then a deterministic offline
 narrator, with per-session and daily call caps (ADR 0006). Model ids are read only

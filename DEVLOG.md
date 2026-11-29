@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Humor pass, hidden exits and riddles (P1)
+**What happened:** the user played the maze and noticed that the Riddle Hatch listed its exit `hatch` before the riddle was solved, which spoils it, and asked for jokes in messages and dialogues. A Kiro Crew worker (a) made exits hideable (`hidden: true`): they are not listed or usable until the engine reveals them, and the reveal is saved (old saves still load); (b) added `riddle` (`answer` / `say`, normalized answers, funny wrong replies, a free hint after a few misses), `search` and `hint` (3 per call, progressive, text in the story); (c) dropped the old `wits 2` check on the hatch because the riddle is now the key; (d) added one hidden hedge gap with `search`; (e) rewrote system and story lines in a dry BBS style (en, and es-ES for system text). The graph validator counts hidden exits for reachability and rejects a hidden exit that nobody reveals. Playtest bug found on the way: "the The SysOp's Ghost" in combat text, fixed by renaming the enemy. Goldens changed on purpose. Hypothesis: normalization never raises and is idempotent; wrong answers never change progress; a hidden exit is listed if and only if revealed. No counterexample.
+**Why it matters:** a puzzle that shows its own answer door is not a puzzle; the engine now owns discovery, the LLM can only propose `answer`, `search`, `hint`.
+**What we learned:** a text template that adds "the" before a name breaks names that already start with "The".
+
 ### 2026-11-29 - [crew] All gates lifted, with limits
 **What happened:** the user wrote "levantamos todos los gates y continuas hasta donde puedas sin mi". Gates G1 to G5 are lifted (human-gates.md and tasks.md updated). These limits stay, as safety rules: no use of credentials or sign-ins only the user has, only pay-per-use spend under 15 USD until the user returns, no deleting AWS resources, no push to main, no secrets in the repo.
 **Why it matters:** the crew can now touch story text and tone, and keep going while the user is away.

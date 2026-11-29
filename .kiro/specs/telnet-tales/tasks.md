@@ -149,6 +149,11 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
 ## Buffer - Wed 2 to Fri 4 Dec
 Bugs, video re-take, publishing posts, submit by Thu 3 Dec to leave margin.
 
+## Post-gate additions (2026-11-29, gates lifted)
+- [x] P1.1 Humor pass over system strings (en, es-ES) and story text; goldens updated on purpose
+- [x] P1.2 Hidden exits, `riddle`, `search`, `hint` (engine, parser, story data, tests in `tests/server/test_riddles.py`)
+- [x] DEVLOG entry added
+
 ## Post-MVP backlog
 Ideas and small leftovers. None of this is started; do not pick it up without the user.
 - [ ] Combat variant (user idea): damage as 2d6 around the enemy base damage (adjusted up/down), with fumble (natural 1) and critical hit (natural 20); keep rounds alternating player then enemy; numbers stay in `combat_tuning.py`.

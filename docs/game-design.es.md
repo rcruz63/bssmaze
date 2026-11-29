@@ -47,6 +47,19 @@ El **validador de grafo** comprueba: nodo inicial existe, todas las referencias
 existen (`target_id`), todos los nodos son alcanzables desde el inicio, no hay nodos sin salida
 (salvo los marcados `is_ending: true`) y desde cualquier nodo se puede llegar a un final.
 
+### Salidas ocultas, acertijos y pistas
+- Una salida con `hidden: true` no se lista en `Exits:` ni se puede usar hasta que
+  el motor la revela. Las reveladas viven en `GameState.revealed_exits` y en el guardado.
+- `riddle` (pregunta, respuestas aceptadas, salida que revela, frases de fallo,
+  `attempts`): `answer <texto>` o `say <texto>`. El motor normaliza (minúsculas, sin
+  puntuación ni artículos) y compara. Fallar solo cuesta un turno; tras `attempts`
+  fallos regala la primera pista. La escotilla del nodo `maze_d` ya no exige `wits`:
+  el acertijo es la llave (la respuesta es `keyboard`).
+- `search` revela una salida oculta de la sala (el hueco del seto en `maze_b`).
+- `hint`: pista progresiva de la sala (viven en la historia), máximo 3 por llamada.
+- El validador cuenta las salidas ocultas para la alcanzabilidad y exige que alguien
+  las revele. El LLM solo puede proponer `answer`, `search` y `hint`; decide el motor.
+
 ## 5. Combate por turnos
 - Lo resuelve solo el motor. Ronda: jugador, luego enemigo.
 - Acciones: `attack` (`d20 + brawn >= defensa del enemigo`, daño fijo del arma),
@@ -62,7 +75,7 @@ existen (`target_id`), todos los nodos son alcanzables desde el inicio, no hay n
 | Texto de enemigo | Nombre y evento ya decidido | Frase | Longitud |
 
 Defensas:
-- Lista blanca de acciones: move, look, take, use, attack, flee, inventory, help, quit.
+- Lista blanca de acciones: move, look, take, use, attack, flee, inventory, help, quit, answer, search, hint.
 - Esquema estricto (`extra="forbid"`), 200 caracteres máximo de entrada.
 - El texto del jugador va entre delimitadores y se declara dato, no instrucción.
 - Tiempo límite de 8 s. Si falla o devuelve algo inválido, entra el narrador offline.
