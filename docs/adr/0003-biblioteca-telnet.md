@@ -21,3 +21,6 @@ sin tocar el motor. Respaldo: modo "raw" `asyncio` si telnetlib3 diera problemas
 ## Consecuencias
 - Detectamos ancho de ventana (NAWS) pero se fuerza el límite de 80 columnas.
 - El juego debe funcionar también con `nc` (sin negociación): el adaptador no la exige.
+- Revisión (tarea 8): se usa `telnetlib3` 5.0.3 con `encoding=False` (bytes) y `line_mode=True`.
+  Los bytes los pone `render`; la contraseña se oculta con `WILL ECHO`. `connect_maxwait=0.3`
+  porque `nc` no negocia y por defecto la biblioteca espera 4 s antes del banner.
