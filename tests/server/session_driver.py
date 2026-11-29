@@ -50,6 +50,13 @@ class Driver:
     def run(self, script: Iterable[str]) -> list[CommandResponse]:
         return [self.say(text) for text in script]
 
+    def finish_fight(self, handle: str = "ana") -> list[CommandResponse]:
+        """Ataca hasta que el motor da el combate por acabado (lee el guardado, no la pantalla)."""
+        responses: list[CommandResponse] = []
+        while (saved := self.store.load(handle)) is not None and saved.state.combat is not None:
+            responses.append(self.say("attack"))
+        return responses
+
     def enter_game(self, handle: str = "ana") -> CommandResponse:
         self.login()
         self.say(handle)

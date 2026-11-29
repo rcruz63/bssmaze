@@ -125,3 +125,11 @@ def test_lockout_ends_and_reset_clears_it() -> None:
     assert store.blocked_until("ip", 102.0) is None
     store.reset("ip")
     assert store.blocked_until("ip", 100.5) is None
+
+
+def test_old_save_without_combat_still_loads() -> None:
+    # Un guardado anterior a la tarea 10 no tiene el campo `combat`: carga con `None`.
+    state = {"seed": 1, "player": {"handle": "ana", "hit_points": 5, "max_hit_points": 20,
+             "stats": {"wits": 1, "brawn": 1, "luck": 1}}, "node_id": "gate"}  # fmt: skip
+    loaded = SaveGame.model_validate({"version": 1, "state": state})
+    assert loaded.state.combat is None

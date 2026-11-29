@@ -27,6 +27,7 @@ class RejectionReason(StrEnum):
     ITEM_NOT_HERE = "item_not_here"
     INVENTORY_FULL = "inventory_full"
     NOT_AVAILABLE = "not_available"
+    IN_COMBAT = "in_combat"
     GAME_OVER = "game_over"
 
 

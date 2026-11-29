@@ -4,6 +4,7 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
+from telnet_tales.engine.combat_tuning import DEFAULT_ENEMY_DEFENSE
 from telnet_tales.engine.models import MAX_MODIFIER, FrozenModel
 
 StatName = Literal["wits", "brawn", "luck"]
@@ -36,6 +37,7 @@ class Encounter(FrozenModel):
     hit_points: int = Field(ge=1)
     attack_bonus: int = Field(ge=0)
     damage: int = Field(ge=1)
+    defense: int = Field(default=DEFAULT_ENEMY_DEFENSE, ge=1)  # Dificultad de acertarle.
     flavor_hint: str = ""
 
 

@@ -50,3 +50,4 @@ settings.locale_note: "Textos del sistema en español. Story text stays in Engli
 turn.took: "Coges: {item}."
 turn.carry: "Llevas: {items}."
 turn.carry_nothing: "No llevas nada."
+reject.in_combat: "¡Ahora no! Algo quiere matarte."

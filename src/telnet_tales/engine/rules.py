@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from telnet_tales.engine import combat
 from telnet_tales.engine.actions import (
     ActionResult,
     GameEvent,
@@ -54,7 +55,8 @@ def _move(state: GameState, action: ProposedAction, story: Story) -> tuple[GameS
     if not requirement_met(state, chosen.requirement):
         return state, reject(RejectionReason.REQUIREMENT_NOT_MET, "Something blocks the way.")
     moved = state.model_copy(update={"node_id": chosen.target_id, "turn": state.turn + 1})
-    return _accept(moved, GameEvent(kind="moved", detail=chosen.target_id))
+    entered, fight = combat.start_if_encounter(moved, story, state.node_id)
+    return _accept(entered, GameEvent(kind="moved", detail=chosen.target_id), *fight)
 
 
 def _take(state: GameState, action: ProposedAction, story: Story) -> tuple[GameState, ActionResult]:
@@ -90,7 +92,7 @@ def _session_only(
 def _unavailable(
     state: GameState, action: ProposedAction, story: Story
 ) -> tuple[GameState, ActionResult]:
-    # `use`, `attack` y `flee` llegan con el combate (tarea 10).
+    # `use` no tiene objetos que usar todavía; el diseño no lo exige en esta tarea.
     return state, reject(RejectionReason.NOT_AVAILABLE, "You cannot do that yet.")
 
 
@@ -103,7 +105,10 @@ HANDLERS: dict[str, Handler] = {
     "inventory": _inventory,
     "help": _session_only,
     "quit": _session_only,
+    "attack": combat.attack,
+    "flee": combat.flee,
 }
+BLOCKED_IN_COMBAT = frozenset({"move", "take", "use"})  # En plena pelea solo se ataca o se huye.
 
 
 def apply_action(
@@ -112,6 +117,8 @@ def apply_action(
     """Valida y aplica una acción; si se rechaza, el estado devuelto es el mismo (P3)."""
     if story.nodes[state.node_id].is_ending:
         return state, reject(RejectionReason.GAME_OVER, "The line is dead.")
+    if state.combat is not None and action.action_type in BLOCKED_IN_COMBAT:
+        return state, reject(RejectionReason.IN_COMBAT, "Not now! Something wants you dead.")
     if action.action_type in NEEDS_TARGET and not action.target:
         return state, reject(RejectionReason.MISSING_TARGET, "Do that to what?")
     return HANDLERS.get(action.action_type, _unavailable)(state, action, story)

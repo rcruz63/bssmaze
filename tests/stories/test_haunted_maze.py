@@ -4,11 +4,12 @@ from itertools import chain
 from pathlib import Path
 
 from telnet_tales.engine.actions import ProposedAction
+from telnet_tales.engine.models import GameState
 from telnet_tales.engine.rules import apply_action
 from telnet_tales.engine.story_models import Story
 from telnet_tales.stories.graph import is_winnable
 from telnet_tales.stories.loader import load_story
-from tests.engine.test_models import make_state
+from tests.engine.test_models import make_player
 
 PATH = Path(__file__).parent.parent.parent / "stories" / "haunted_maze.yaml"
 WINNING_SCRIPT = [
@@ -46,11 +47,20 @@ def test_art_lines_fit_78_columns() -> None:
     assert max(map(len, lines)) <= 78
 
 
+def finish_fight(state: GameState, loaded: Story) -> GameState:
+    """Ataca hasta que acaba el combate; con la semilla fija el resultado es repetible."""
+    attack = ProposedAction(action_type="attack")
+    while state.combat is not None:
+        state = apply_action(state, attack, loaded)[0]
+    return state
+
+
 def test_engine_can_walk_the_winning_path() -> None:
     loaded = story()
-    state = make_state().model_copy(update={"node_id": loaded.start})
+    state = GameState(seed=0, player=make_player(20), node_id=loaded.start)  # Vida llena.
     for kind, target in WINNING_SCRIPT:
         action = ProposedAction(action_type=kind, target=target)
         state, result = apply_action(state, action, loaded)
         assert result.ok, (kind, target)
+        state = finish_fight(state, loaded)  # Los dos encuentros bloquean el paso hasta vencerlos.
     assert loaded.nodes[state.node_id].outcome == "victory"

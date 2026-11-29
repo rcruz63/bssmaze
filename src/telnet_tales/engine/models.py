@@ -35,12 +35,21 @@ class Player(FrozenModel):
         return self
 
 
+class CombatState(FrozenModel):
+    # Solo lo que cambia durante la pelea; las cifras fijas del enemigo salen de la historia.
+    encounter_id: str = Field(min_length=1)
+    enemy_hit_points: int = Field(ge=0)
+    retreat_to: str = Field(min_length=1)  # Nodo al que se vuelve si la huida sale bien.
+    round: int = Field(default=1, ge=1)
+
+
 class GameState(FrozenModel):
     # `seed` y `draw_count` bastan para reconstruir la RNG y repetir la partida (R1.3).
-    # `combat` y `events` llegan con las tareas 10 y 2; no se adelantan aquí.
+    # `combat` es None fuera de una pelea; los guardados antiguos sin el campo siguen cargando.
     seed: int
     draw_count: int = Field(default=0, ge=0)
     player: Player
     node_id: str = Field(min_length=1)
     flags: frozenset[str] = frozenset()
     turn: int = Field(default=0, ge=0)
+    combat: CombatState | None = None

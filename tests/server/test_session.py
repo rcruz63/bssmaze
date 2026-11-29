@@ -113,7 +113,10 @@ def test_encounter_shows_the_placeholder_and_play_continues() -> None:
 def test_winning_path_ends_the_call_and_clears_the_save() -> None:
     driver = Driver()
     driver.enter_game()
-    responses = driver.run(WIN_SCRIPT)
+    responses = []
+    for command in WIN_SCRIPT:
+        responses.append(driver.say(command))
+        responses.extend(driver.finish_fight())  # Cada encuentro bloquea el paso hasta vencerlo.
     last = responses[-1]
     assert (
         last.ending
