@@ -25,6 +25,18 @@ def entered_encounter(state: GameState, ctx: SessionContext, events: tuple[GameE
     return moved and ctx.story.nodes[state.node_id].encounter is not None
 
 
+SHORT_RESULTS = frozenset({"took", "inventory"})  # Solo cuentan su resultado; la sala no se repite.
+
+
+def short_result(result: ActionResult, locale: Locale) -> Block:
+    event = result.events[-1]
+    names = [name.replace("_", " ") for name in event.detail.split(",") if name]
+    if event.kind == "took":
+        return line("turn.took", locale, item=", ".join(names))
+    key = "turn.carry" if names else "turn.carry_nothing"
+    return line(key, locale, items=", ".join(names))
+
+
 async def outcome_blocks(
     state: GameState, result: ActionResult, ctx: SessionContext, locale: Locale
 ) -> tuple[Block, ...]:
@@ -36,6 +48,8 @@ async def outcome_blocks(
         return screens.help_screen(locale)
     if "quit" in kinds:
         return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
+    if kinds & SHORT_RESULTS:
+        return (short_result(result, locale),)
     narration = await ctx.narrator.narrate(build_context(state, ctx.story, result.events))
     blocks = describe(state, ctx, narration)
     if entered_encounter(state, ctx, result.events):
