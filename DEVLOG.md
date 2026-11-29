@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Gate G2 lifted for Task 10 (combat)
+**What happened:** the user played the local Telnet server ("Lo probé, va bien") and said "Adelante con la Tarea 10, combate". G2 is lifted for combat only. G3, G4 and G5 stay closed.
+**Why it matters:** combat balance is the user's call; every number sits in one place so it can be tuned.
+**What we learned:** the user plays each step before lifting the next gate.
+
 ### 2026-11-29 - [crew] Local Telnet server and baud throttle (tasks 8-9)
 **What happened:** the user said "Adelante con la Tarea 8 y la 9" (G1 lifted for these two only). A Kiro Crew
 worker added `server/telnet.py` (telnetlib3 5.0.3, 127.0.0.1 only, session cap, idle timeout, password echo off)

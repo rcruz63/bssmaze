@@ -84,7 +84,7 @@ Dec is buffer for submission (deadline 4 Dec).
 
 ## Day 3 - Sun 29 Nov: combat, state stores, LLM chain, carrier drop
 Decision point: if the serverless smoke deploy (S1) still fails today, switch to the Lightsail fallback (ADR 0010).
-- [ ] HUMAN GATE G2: STOP. Do not start combat until the user confirms in chat. Combat balance.
+- [x] HUMAN GATE G2: STOP. Do not start combat until the user confirms in chat. Combat balance. (Lifted by the user on 2026-11-29: "Adelante con la Tarea 10, combate")
 - [ ] 10. Combat
   - [ ] 10.1 `engine/combat.py`: rounds, attack, flee (R3) - P4
   - [ ] 10.2 Story encounters wired to combat state
