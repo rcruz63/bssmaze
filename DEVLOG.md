@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Default model switched to Nova Lite
+**What happened:** the user checked at the shell that Claude Haiku 4.5 fails in this AWS account (the Anthropic use-case form was never submitted) while `us.amazon.nova-lite-v1:0` works. A Kiro Crew worker changed the documented `BEDROCK_MODEL_ID` default in `.env.example`, ADR 0006, the cost doc and the README. The env-var mechanism is unchanged.
+**Why it matters:** the deployed demo must use a model that answers today.
+**What we learned:** a model id is account state, not code; keep it in one env var.
+
 ### 2026-11-29 - [crew] LLM narrator chain with cost caps (task 13)
 **What happened:** the user was away and had lifted the gates, so a Kiro Crew worker built Bedrock and Gemini adapters, a guard that turns model text into safe lines or a typed action, a chain (Bedrock, Gemini, offline) with a circuit breaker, and a per-session and daily call cap with a kill switch. It is off unless `LLM_PROVIDER` is set. Real smoke test on Nova Lite, 8 paid calls: narration 1.8 s, command reading 0.5 s, about 250 tokens in and 15 to 30 out each; an injection attempt came back as plain `help`. Haiku 4.5 is blocked until the Anthropic use-case form is filled in, a human step. Hypothesis found no failure (P7, P8, P15).
 **Why it matters:** the model can only rephrase or propose; the engine still decides, and the worst day costs well under a dollar.

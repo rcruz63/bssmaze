@@ -105,7 +105,9 @@ The engine compares the normalized answer; the narrator only tells the story.
 LLM chain: Amazon Bedrock first, Gemini as fallback, then a deterministic offline
 narrator, with per-session and daily call caps (ADR 0006). Model ids are read only
 from `BEDROCK_MODEL_ID` and `GEMINI_MODEL`; list the ids your account or key can use with
-`uv run python -m telnet_tales.narrator.list_models`.
+`uv run python -m telnet_tales.narrator.list_models`. The documented default is
+`BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0` (works without forms); Claude Haiku 4.5 is
+optional once the Anthropic use-case form is submitted in the Bedrock console.
 The public demo is the web terminal only, behind a login (credentials in the Devpost
 testing instructions). It runs serverless on AWS: S3 + CloudFront, API Gateway HTTP API,
 Lambda and DynamoDB, described by one SAM template (ADR 0010). Kiro is an AWS product

@@ -126,7 +126,7 @@ falta una clave en `es-ES` se usa `en`. Un test exige que ambos tengan las misma
 ## 13. Proveedor de LLM
 Interfaz `NarratorProvider` en `narrator/`. Cadena: Amazon Bedrock (principal), Gemini
 (respaldo) y narrador offline. Los ids de modelo van en `BEDROCK_MODEL_ID` y `GEMINI_MODEL`,
-nunca en el código. Ver ADR 0006.
+nunca en el código. Valor por defecto documentado: `us.amazon.nova-lite-v1:0`. Ver ADR 0006.
 
 El script `scripts/validate_story_graph.py` hace una versión ligera de estas
 comprobaciones sobre `stories/` (destinos, callejones sin salida, líneas de más de

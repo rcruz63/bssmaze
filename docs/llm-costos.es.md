@@ -8,7 +8,7 @@ La Lambda lo activará de forma explícita (`LLM_PROVIDER=bedrock`) en la fase d
 |---|---|---|
 | `LLM_PROVIDER` | `auto`, `bedrock`, `gemini`, `offline` (vacío = offline) | Primer eslabón de la cadena |
 | `LLM_DISABLED` | `1` | Interruptor global: fuerza offline |
-| `BEDROCK_MODEL_ID` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Modelo principal |
+| `BEDROCK_MODEL_ID` | `us.amazon.nova-lite-v1:0` | Modelo principal (Haiku 4.5 es opcional, ADR 0006) |
 | `AWS_REGION` | `us-east-1` | Región de Bedrock |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | sin valor por defecto | Respaldo, solo si hay clave |
 | `SESSION_LLM_CALL_CAP` | 30 | Tope por sesión (contador en el token) |

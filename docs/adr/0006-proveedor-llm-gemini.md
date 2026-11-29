@@ -68,3 +68,9 @@ empaqueta. Tareas 13.1 a 13.7.
   comprobada es `client.aio.models.generate_content`. Sin clave de Gemini solo hay pruebas con cliente falso.
 - Costes y topes: `docs/llm-costos.es.md`.
 
+
+## Modelo por defecto (2026-11-29)
+El valor documentado de `BEDROCK_MODEL_ID` es `us.amazon.nova-lite-v1:0`: funciona hoy en la
+cuenta sin ningún trámite. Claude Haiku 4.5 (`us.anthropic.claude-haiku-4-5-20251001-v1:0`)
+es opcional: se podrá usar cuando el usuario envíe el formulario de uso de Anthropic en
+Bedrock, cambiando solo la variable de entorno (sin tocar código).
