@@ -16,7 +16,7 @@ Kiro credits request closes Tue 1 Dec, 12:00 Pacific (21:00 Spain).
 | 7 | Functional app URL | USER ACTION | Today `https://d12yfjxeuwko19.cloudfront.net/` returns 403 (no page uploaded yet) while `POST /api/command` returns 200. Upload `static/` (see below). |
 | 8 | Login for judges in Devpost testing instructions | USER ACTION | Copy `docs/submission/testing-instructions.md` into the field and replace `<USER>` and `<PASSWORD>` with the values in `~/.telnet_tales/demo-credentials.txt`. Never put them in the repo. |
 | 9 | Text description | DONE (draft) | `docs/submission/devpost.md`. Fill the link placeholders. |
-| 10 | Demo video < 3 min on YouTube | USER ACTION | Script in `docs/submission/video-script.md`. Record, check the length, upload as public or unlisted, paste the link. Music and sound effects must be royalty-free. |
+| 10 | Demo video < 3 min on YouTube | USER ACTION | Script in `docs/submission/video-script.md`. Record, check the length, upload as PUBLIC (the rules say publicly visible; unlisted is risky), paste the link. Step by step: `video-recording-guide.md`. Music and sound effects must be royalty-free. |
 | 11 | README with quickstart, diagram, Kiro usage, screenshots | DONE | `README.md`, images in `docs/img/` (SVG captures of real output). |
 | 12 | `make check` green on a fresh clone | DONE | Fresh `git clone --no-hardlinks`, `uv sync`, `make check`: 450 passed, 1 skipped (the packaging test needs `make package`). |
 
@@ -48,6 +48,12 @@ Kiro credits request closes Tue 1 Dec, 12:00 Pacific (21:00 Spain).
 | Optional Anthropic form | USER ACTION (optional) | Only needed for Claude models in Bedrock. The demo uses Nova Lite and works without it. |
 | Web page and CSP in a real browser | NOT VERIFIED | The page, its Content-Security-Policy and the scripts have not been opened in a real browser against CloudFront. This is the first thing to look at after the upload. Local `make web` was exercised by tests only. |
 | Daily cap with a forced fallback (14.6) | DONE | Covered by fake-client tests, no AWS calls (see `tasks.md`). |
+
+## Kiro Crew and the bonus
+The "Best Kiro Crew App" bonus is for apps built AS Kiro Crew apps. This project is not one,
+so it probably does not apply. Mentioning Kiro Crew in the workflow still helps: the
+criterion Technological Implementation rewards depth and variety of Kiro use. The story is
+in `devpost.md` (Kiro Workflow), `blog-post.md`, `README.md` and scene 4 of the video.
 
 ## Last steps before you submit
 1. Merge `feature/kiro_config` into `main` (item 4) and re-run the public checks (items 1-3).

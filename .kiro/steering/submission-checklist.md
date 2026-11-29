@@ -14,7 +14,7 @@ inclusion: manual
 - [ ] State: `STATE_TABLE_NAME` set in the Lambda; a carrier-drop save resumes after a day (DynamoDB, TTL).
 - [ ] `BEDROCK_MODEL_ID` (and `GEMINI_MODEL` if used) set and checked with `list_models` on the real account and key; Bedrock model access enabled in the region.
 - [ ] Serverless AWS deployed with `sam deploy`; AWS Budgets alert set; daily LLM cap checked.
-- [ ] Demo video under 3 minutes on YouTube (public or unlisted), no copyrighted music.
+- [ ] Demo video under 3 minutes on YouTube (PUBLIC, never unlisted), no copyrighted music.
 - [ ] Text description: pitch, how Kiro was used (specs, steering, hooks, strategy, experiments), what was built.
 - [ ] README: quickstart, architecture diagram, screenshots, link to `.kiro/` artifacts.
 

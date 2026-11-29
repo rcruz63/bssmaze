@@ -50,13 +50,33 @@ the same handle and the same round resumes with the same dice.
 - **Property-based tests.** `hypothesis` on engine rules, stores and the renderer.
 - **Human gates.** The author played the game before each next step.
 - **Kiro Crew.** The author worked with a Kiro Crew bot and its workers; every request,
-  decision and correction is a `[crew]` entry in `DEVLOG.md`.
+  decision and correction is a `[crew]` entry in `DEVLOG.md`. Details in "Kiro Workflow"
+  below.
 - **Stack.** Python 3.12, uv, mypy strict, telnetlib3 for local Telnet, xterm.js for the
   web terminal. The public demo is serverless on AWS: S3, CloudFront, an HTTP API,
   Lambda and DynamoDB, with Amazon Bedrock (Nova Lite) as the narrator and daily and
   per-session call caps that keep the spend tiny.
 - Telnet and the web terminal share one session facade and one render pipeline, and a
   test checks that both send the same bytes.
+
+## Kiro Workflow
+A Kiro Crew bot named Mate acted as the conductor of the build. It split the work into
+items and started one worker session per item; workers drafted specs, steering and hooks,
+and wrote the code. Mate tracked every item in a work ledger and did not take a worker's
+"done" on trust: it ran an independent acceptance evaluator and re-ran `make check` itself.
+Real example: a worker reported green, but a second run found an intermittent bug in the
+render pipeline (a line of 81 columns in CP437 mode), caught by the property tests. The
+item went back to the worker and was fixed.
+
+The human gates live in a steering file, `.kiro/steering/human-gates.md`. The agent stops
+before the first playable turn, combat, story tone, any AWS deploy and the submission,
+until the human says go. After the human lifted the gates, Mate ran unattended for
+several hours with written limits: no credentials only the human has, a spend cap, no
+deletes, no push to `main`. It paused cleanly when asked (a VPN change). Two security
+policies blocked it (an S3 upload and a git-push text); it did not bypass them, and the
+human ran the upload. The human made the product decisions: the category, the
+architecture rules, the Gemini and AWS choice, the humor and the riddle design.
+Evidence: `[crew]` entries in `DEVLOG.md`.
 
 ## Challenges we ran into
 - **80 columns, always.** Hypothesis broke our wrapper twice: a soft hyphen that some

@@ -132,6 +132,11 @@ Newest first.
 **Why it matters:** the Lambda keeps nothing between requests, so these few calls are all that joins two of them.
 **What we learned:** `attribute_not_exists(x) OR x < cap` hides an off-by-one at cap 0; check the empty case of every condition.
 
+### 2026-11-29 - [crew] Video guide, Kiro Crew story, YouTube must be public
+**What happened:** the user will record the video on a Mac with QuickTime and has never made one. A Kiro Crew worker wrote `docs/submission/video-recording-guide.md` (Spanish, step by step). It also added the Kiro Crew story to the README, Devpost text, blog post and a new scene 4 in the video script (timings rebalanced, still 2:45). It also fixed every place that said an unlisted video was fine: the video must be public.
+**Why it matters:** the rules ask for a video "publicly visible on YouTube"; unlisted is a risk for no gain. Docs only, no code.
+**What we learned:** a doc that says "public or unlisted" will be followed to the letter, so say the safe option only.
+
 ### 2026-11-29 - [crew] Default model switched to Nova Lite
 **What happened:** the user checked at the shell that Claude Haiku 4.5 fails in this AWS account (the Anthropic use-case form was never submitted) while `us.amazon.nova-lite-v1:0` works. A Kiro Crew worker changed the documented `BEDROCK_MODEL_ID` default in `.env.example`, ADR 0006, the cost doc and the README. The env-var mechanism is unchanged.
 **Why it matters:** the deployed demo must use a model that answers today.

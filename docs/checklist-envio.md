@@ -13,7 +13,7 @@ Versión de trabajo en español. La versión que usa el agente está en
 - [ ] `BEDROCK_MODEL_ID` (y `GEMINI_MODEL` si se usa) configurados y comprobados con `list_models` en la cuenta y con la clave reales; acceso a modelos de Bedrock activado en la región.
 - [ ] Despliegue serverless hecho con `sam deploy`, alerta de AWS Budgets y tope diario de llamadas LLM comprobado.
 - [ ] Telnet real se muestra en local y en el vídeo (no se despliega).
-- [ ] Vídeo de menos de 3 minutos en YouTube.
+- [ ] Vídeo de menos de 3 minutos en YouTube, en visibilidad **Público** (no "no listado").
 - [ ] Descripción: qué es, cómo se usó Kiro (specs, steering, hooks, estrategia, experimentos).
 - [ ] **Bonus:** entrada de blog sobre cómo se construyó con Kiro.
 - [ ] **Bonus:** publicación en redes con la etiqueta #KiroweenHackathon26.
