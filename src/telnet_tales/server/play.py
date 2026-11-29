@@ -1,0 +1,76 @@
+"""Un turno de juego: interpretar, validar con el motor, guardar y narrar (R8.2, R5)."""
+
+from telnet_tales.engine.actions import ActionResult, GameEvent
+from telnet_tales.engine.models import GameState
+from telnet_tales.engine.rules import apply_action
+from telnet_tales.narrator.context import build_context
+from telnet_tales.render.i18n import Locale
+from telnet_tales.render.pipeline import Block, Text
+from telnet_tales.render.theme import Role
+from telnet_tales.server.context import SessionContext
+from telnet_tales.server.game import describe, load_or_start, status_line
+from telnet_tales.server.reply import hang_up, line, reply
+from telnet_tales.server.saves import SaveGame
+from telnet_tales.server.schema import CommandResponse
+from telnet_tales.server.state import StateStore
+from telnet_tales.server.token import TokenPayload
+
+BLANK = Text(role=Role.BODY, text="")  # Separa la narración de la línea de estado.
+
+
+def entered_encounter(state: GameState, ctx: SessionContext, events: tuple[GameEvent, ...]) -> bool:
+    # El combate llega con la tarea 10 (puerta G2): por ahora solo se avisa y se sigue.
+    moved = any(event.kind == "moved" for event in events)
+    return moved and ctx.story.nodes[state.node_id].encounter is not None
+
+
+async def outcome_blocks(
+    state: GameState, result: ActionResult, ctx: SessionContext, locale: Locale
+) -> tuple[Block, ...]:
+    """Convierte el resultado del motor en pantalla; el texto del narrador no toca el estado."""
+    if result.rejection is not None:
+        return (line(f"reject.{result.rejection.reason.value}", locale, Role.DANGER),)
+    kinds = {event.kind for event in result.events}
+    if "help" in kinds:
+        return (line("help.text", locale),)
+    if "quit" in kinds:
+        return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
+    narration = await ctx.narrator.narrate(build_context(state, ctx.story, result.events))
+    blocks = describe(state, ctx, narration)
+    if entered_encounter(state, ctx, result.events):
+        return (*blocks, line("combat.placeholder", locale, Role.DANGER))
+    return blocks
+
+
+def closing_blocks(
+    state: GameState, ctx: SessionContext, locale: Locale, quit_now: bool, used: int
+) -> tuple[tuple[Block, ...], bool]:
+    """Pie de la respuesta y si la llamada terminó (final, colgar o tiempo agotado)."""
+    node = ctx.story.nodes[state.node_id]
+    if node.is_ending:
+        key = "game.victory" if node.outcome == "victory" else "game.defeat"
+        return (line(key, locale, Role.TITLE), *hang_up(locale)), True
+    if quit_now:
+        return hang_up(locale), True
+    if used >= ctx.call_limit:
+        return (line("call.time_up", locale, Role.DANGER), *hang_up(locale)), True
+    return (BLANK, status_line(state, locale, ctx.call_limit - used)), False
+
+
+async def take_turn(
+    store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
+) -> CommandResponse:
+    handle = payload.handle or ""
+    state, _ = load_or_start(store, ctx, handle)
+    action = await ctx.narrator.interpret(text, build_context(state, ctx.story))
+    state, result = apply_action(state, action, ctx.story)
+    if result.ok:
+        store.save(handle, SaveGame(state=state))
+    used = payload.turns_used + 1
+    quit_now = result.ok and action.action_type == "quit"
+    tail, over = closing_blocks(state, ctx, payload.locale, quit_now, used)
+    if ctx.story.nodes[state.node_id].is_ending:
+        store.delete(handle)  # Un final cierra la partida: la próxima llamada empieza de cero.
+    blocks = await outcome_blocks(state, result, ctx, payload.locale)
+    updated = payload.model_copy(update={"turns_used": used})
+    return reply(ctx, updated, (*blocks, *tail), ending=over)

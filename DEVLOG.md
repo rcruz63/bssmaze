@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] First playable turn (task 7)
+**What happened:** after the user lifted G1, a Kiro Crew worker added the session facade (`server/session.py`, stateless per command: login, handle, bulletins, menu, turns), HMAC-signed tokens with expiry, login lockout, the strict request/response schema, the `Transport` Protocol and `scripts/play_local.py` (in-process, no network). Calls last 40 commands, then `NO CARRIER`. Combat is not wired (placeholder). A golden transcript pins the exact bytes. Hypothesis found no failure (P3, P9, P14 base, P16). A unit test did catch a real bug: the bare login screen returned a signed token, so anyone could skip the password; replies without a payload now carry no token.
+**Why it matters:** the whole BBS flow runs through the same render pipeline the web and Telnet will use.
+**What we learned:** an auth gate needs a test for "what can I get without credentials", not only for wrong passwords.
+
 ### 2026-11-29 - [crew] State stores first (tasks 11.1 and 11.2)
 **What happened:** a Kiro Crew worker did only the two store subtasks, because the session facade is tested with `MemoryStore`: Protocols `SaveStore`, `DailyBudget`, `LoginAttempts`, the `StateStore` composition, `SaveGame`, `MemoryStore` and `FileStore` (one JSON per handle, corrupt file moved to `.bad`, atomic write). Handles must match `[A-Za-z0-9_-]{1,16}` before they reach a path or key. P11, P15, P16, P17 pass; no hypothesis failure.
 **Why it matters:** the Lambda will be stateless, so these few methods are the only thing that joins two requests.
