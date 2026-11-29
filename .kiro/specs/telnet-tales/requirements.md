@@ -137,7 +137,7 @@ Judges play it through a web terminal; purists use real `telnet` locally.
 4. WHEN login succeeds THE server SHALL return an HMAC-signed short-lived token (secret `AUTH_SECRET`)
    that the client sends on each command; a bad or expired token SHALL be refused.
 5. THE system SHALL cap LLM calls per session (`SESSION_LLM_CALL_CAP`, default 30) and
-   per day across all sessions (`DAILY_LLM_CALL_CAP`, default 500), the daily cap with an
+   per day across all sessions (`DAILY_LLM_CALL_CAP`, default 300), the daily cap with an
    atomic DynamoDB counter `BUDGET#<YYYY-MM-DD>` (exact, no reset on restart).
 6. WHEN a cap is reached, or no provider is available, or the provider fails THE
    system SHALL use the offline narrator, without an error shown to the player.

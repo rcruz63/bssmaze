@@ -101,18 +101,18 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - [x] 12.2 Server: save, in-fiction messages, close; resume on reconnect (R9.2, R9.3) - P12
   - [x] DEVLOG entry added
   - Verify: `make check`; forced-drop integration test
-- [ ] 13. LLM narrator chain (Bedrock -> Gemini -> offline; ADR 0006)
-  - [ ] 13.1 `narrator/bedrock.py`: Converse API through lazy `boto3`, model only from env `BEDROCK_MODEL_ID`, 8 s timeout (R4.3, R4.6, R4.8, R4.10)
+- [x] 13. LLM narrator chain (Bedrock -> Gemini -> offline; ADR 0006)
+  - [x] 13.1 `narrator/bedrock.py`: Converse API through lazy `boto3`, model only from env `BEDROCK_MODEL_ID`, 8 s timeout (R4.3, R4.6, R4.8, R4.10)
     - Verify the exact model id with the real account (`list_foundation_models` / inference profiles) before relying on any example; access denied or 404 means change the env var, not code
     - `narrator/list_models.py`: `python -m telnet_tales.narrator.list_models` prints available Bedrock and Gemini ids (R4.9); fake clients in tests, no network
-  - [ ] 13.2 `narrator/gemini.py`: `uv add google-genai` (first and only place it enters `pyproject`), model only from env `GEMINI_MODEL` (example not verified), `GEMINI_API_KEY`; re-check the SDK call against the docs (R4.6, R4.8, R4.10) - ADR 0006
-    - Verify the exact id with the real key (`client.models.list()`); a 404 means change `GEMINI_MODEL`, not code
-  - [ ] 13.3 `narrator/prompts.py`: bounded context, delimited player text (R5.4)
-  - [ ] 13.4 `narrator/guard.py`: JSON parse, schema, fallback (R4.3, R5.5) - P8
-  - [ ] 13.5 `narrator/chain.py`: `LLM_PROVIDER` plus availability; Bedrock -> Gemini -> offline (R4.6, R4.10)
-  - [ ] 13.6 Fake-provider and fake Bedrock/Gemini client tests: timeout, garbage, injection strings, no credentials, no network (R4.7)
-  - [ ] 13.7 `narrator/budget.py`: per-session cap (token counter) and daily cap through `DailyBudget`, fallback to offline (R13.5, R13.6) - P15
-  - [ ] DEVLOG entry added
+  - [x] 13.2 `narrator/gemini.py`: `uv add google-genai` (first and only place it enters `pyproject`), model only from env `GEMINI_MODEL` (example not verified), `GEMINI_API_KEY`; re-check the SDK call against the docs (R4.6, R4.8, R4.10) - ADR 0006
+    - Verify the exact id with the real key (`client.models.list()`); a 404 means change `GEMINI_MODEL`, not code (not verified: the user has no Gemini key; tested with a fake client only)
+  - [x] 13.3 `narrator/prompts.py`: bounded context, delimited player text (R5.4)
+  - [x] 13.4 `narrator/guard.py`: JSON parse, schema, fallback (R4.3, R5.5) - P8
+  - [x] 13.5 `narrator/chain.py`: `LLM_PROVIDER` plus availability; Bedrock -> Gemini -> offline (R4.6, R4.10)
+  - [x] 13.6 Fake-provider and fake Bedrock/Gemini client tests: timeout, garbage, injection strings, no credentials, no network (R4.7)
+  - [x] 13.7 `narrator/budget.py`: per-session cap (token counter) and daily cap through `DailyBudget`, fallback to offline (R13.5, R13.6) - P15
+  - [x] DEVLOG entry added
   - Verify: `make check`
 
 ## Day 4 - Mon 30 Nov: web terminal and AWS deploy

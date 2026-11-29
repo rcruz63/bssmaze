@@ -59,3 +59,12 @@ Una revisión anterior de la documentación afirmaba lo siguiente (no confirmado
 `BEDROCK_MODEL_ID` y `GEMINI_MODEL` son la única vía de elegir modelo (sustituyen a
 `TELNET_TALES_LLM_MODEL`). `google-genai` entra solo en la tarea 13.2 y `boto3` no se
 empaqueta. Tareas 13.1 a 13.7.
+
+## Verificación en la tarea 13 (2026-11-29)
+- Con el perfil `casa`, `list_models` muestra los perfiles `us.anthropic.claude-haiku-4-5-...`
+  y `us.amazon.nova-lite-v1:0`. Nova Lite responde con la API Converse; Haiku 4.5 da
+  `ResourceNotFoundException` hasta que se rellene el formulario de uso de Anthropic.
+- `google-genai` 3.6.1 queda en el grupo `llm` (no entra en el zip de Lambda); la llamada
+  comprobada es `client.aio.models.generate_content`. Sin clave de Gemini solo hay pruebas con cliente falso.
+- Costes y topes: `docs/llm-costos.es.md`.
+
