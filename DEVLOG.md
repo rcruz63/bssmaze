@@ -72,6 +72,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Demo redeployed with title screen, bulletins and `map`
+**What happened:** the live Lambda was older than the title screen, the rotating bulletins and the `map` command. We rebuilt the package and updated the same stack (`telnet-tales-demo`) in place. The change set touched only the Lambda code and the API object, with no replacement; the table, bucket and CloudFront distribution were not in it. Through CloudFront the login screen now shows the new title art, the first turns work, `map` draws the maze, and one free-text turn used the LLM (daily counter 5 to 6). The LLM switch is still on and the concurrency cap is still 5.
+**Why it matters:** judges now see the same game we play locally.
+**What we learned:** the first request after a deploy took about 1.2 s; warm requests took 0.15 to 0.4 s.
+
 ### 2026-11-29 - [crew] Final phase: README, fresh-clone check, submission drafts (tasks 16.1, 16.3, 16.4)
 **What happened:** the user was away and asked for the last phase to run alone. A Kiro Crew worker rewrote the README for judges (pitch, Kiro usage table, real findings, mermaid diagram, quickstart, screenshots as SVG captures of real output in `docs/img/`), and wrote the Devpost drafts in `docs/submission/` (all fields, testing instructions with `<USER>` and `<PASSWORD>` placeholders only, a 2:45 video script, a blog post, three social posts, a status checklist, and a Spanish index). Fresh clone with `--no-hardlinks`: `uv sync` and `make check` pass (450 passed, 1 skipped: the packaging test needs `make package`); `.kiro/` is present and `git check-ignore -v .kiro` prints nothing; no tracked file over 1 MB; `dist/` and `infra/*.local.*` are not tracked; no AWS key patterns; the demo password and auth secret appear neither in the tree nor in the history (the scan printed no values). The GitHub repo answers 200 without login. The demo page answers 403 until the user uploads `static/`; the API answers 200.
 **Why it matters:** what a judge sees first is the README and the demo, and now both are written from facts we checked.
