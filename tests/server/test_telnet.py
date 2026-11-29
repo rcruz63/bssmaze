@@ -67,7 +67,7 @@ async def test_full_call_over_loopback_with_password_echo_off() -> None:
         assert prompt.endswith(b"Password: ")
         assert negotiation == b"\xff\xfb\x01"  # IAC WILL ECHO: el cliente no pinta la clave.
         writer.write(b"hunter22\r\n")
-        await read_until(reader, b"Enter your handle:")
+        await read_until(reader, b"e.g. ANA):")
         writer.write(b"ana\r\n")
         await read_until(reader, b"Your choice:")
         writer.write(b"1\r\n")

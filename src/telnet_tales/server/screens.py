@@ -13,7 +13,17 @@ def login_screen(locale: Locale) -> tuple[Block, ...]:
 
 
 def handle_prompt(locale: Locale) -> tuple[Block, ...]:
-    return (line("login.welcome", locale, Role.SYSTEM), line("login.handle_prompt", locale))
+    hint = line("login.help_hint", locale, Role.SYSTEM)
+    return (line("login.welcome", locale, Role.SYSTEM), hint, line("login.handle_prompt", locale))
+
+
+def handle_retry(locale: Locale, problem: str) -> tuple[Block, ...]:
+    """Vuelve a preguntar el alias: la ayuda explica la regla, los errores dicen por qué."""
+    prompt = line("login.handle_prompt", locale)
+    if problem == "help":
+        return (line("login.help_1", locale), line("login.help_2", locale), prompt)
+    key = "login.handle_reserved" if problem == "reserved" else "login.handle_invalid"
+    return (line(key, locale, Role.DANGER), prompt)
 
 
 def bulletins(locale: Locale) -> Block:

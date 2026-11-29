@@ -18,8 +18,8 @@ def test_every_rejection_reason_has_a_message() -> None:
 
 
 def test_translate_uses_the_requested_locale() -> None:
-    assert translate("login.handle_prompt", "es-ES") == "Escribe tu alias:"
-    assert translate("login.handle_prompt") == "Enter your handle:"
+    assert translate("login.handle_prompt", "es-ES").startswith("Escribe tu alias")
+    assert translate("login.handle_prompt").startswith("Enter your handle")
 
 
 def test_missing_key_in_spanish_falls_back_to_english(monkeypatch: pytest.MonkeyPatch) -> None:

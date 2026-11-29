@@ -27,7 +27,7 @@ def test_login_screen_needs_no_credentials_and_gives_no_token() -> None:
 
 def test_login_then_handle_then_menu() -> None:
     driver = Driver()
-    assert "Enter your handle:" in plain(driver.login().output)
+    assert "Enter your handle" in plain(driver.login().output)
     menu = plain(driver.say("ana").output)
     assert "SysOp bulletins" in menu and "[1] The Haunted Maze" in menu
     assert "The Rusty Gate" in plain(driver.say("1").output)
@@ -68,9 +68,7 @@ def test_invalid_handle_asks_again(handle: str) -> None:
     driver = Driver()
     driver.login()
     response = driver.say(handle)
-    assert "will not do" in plain(response.output) and "Enter your handle:" in plain(
-        response.output
-    )
+    assert "will not do" in plain(response.output) and "Enter your handle" in plain(response.output)
     assert "Door games" not in plain(response.output)
 
 
@@ -78,7 +76,7 @@ def test_menu_rejects_unknown_choice_and_quit_hangs_up() -> None:
     driver = Driver()
     driver.login()
     driver.say("ana")
-    assert "Pick 1 or Q" in plain(driver.say("zzz").output)
+    assert "Valid choices" in plain(driver.say("zzz").output)
     ending = driver.say("q")
     assert ending.ending and "NO CARRIER" in plain(ending.output) and ending.token is None
 
