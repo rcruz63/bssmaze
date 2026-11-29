@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Lambda handler (task 14.2)
+**What happened:** a Kiro Crew worker wrote the thin Lambda entry point: `POST /api/command` only, JSON body under 2 KB, `CommandRequest` in and `CommandResponse` out, the client IP read from the HTTP API event, config from environment variables and cached for warm starts. If the secret or the web login is missing it answers 503 and serves no game (fail closed). Errors are generic JSON: no stack trace, no secret, no player text in the response or the log. The default provider is offline. A property test throws random bodies at it: always a JSON answer, never an exception.
+**Why it matters:** the whole web demo is this one function; it must be boring and safe.
+**What we learned:** the handler needs no game logic at all, because the session facade was already stateless.
+
 ### 2026-11-29 - [crew] DynamoDB state store (task 14.1)
 **What happened:** a Kiro Crew worker added `DynamoStateStore`: one table, keys `SAVE#<handle>`, `BUDGET#<day>` and `AUTH#<ip>`, each with a `ttl`, and no table scans. The daily budget is one atomic `UpdateItem` with a condition, so two Lambdas cannot both take the last call. A fake client (no network) runs the same tests as `MemoryStore` and `FileStore`. P11, P15, P16, P17 pass. No hypothesis failure. The worker spotted a design flaw while reading it: with a cap of 0 the condition lets the first call through (the counter does not exist yet), so the store now refuses when the cap is 0 (pinned with `@example`).
 **Why it matters:** the Lambda keeps nothing between requests, so these few calls are all that joins two of them.

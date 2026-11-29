@@ -118,7 +118,7 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
 ## Day 4 - Mon 30 Nov: web terminal and AWS deploy
 - [ ] 14. Web terminal and serverless deploy (ADR 0010)
   - [x] 14.1 `server/dynamo_state.py`: `DynamoStateStore` on one table; `ConditionExpression` budget, lockout with TTL, lazy `boto3`; fake client tests (R10.5, R13.3, R13.5) - P15, P16, P17
-  - [ ] 14.2 `server/lambda_handler.py` (thin): parse `CommandRequest`, call the facade, return `CommandResponse`; client IP from the HTTP API event (R7.2, R7.5, R7.9)
+  - [x] 14.2 `server/lambda_handler.py` (thin): parse `CommandRequest`, call the facade, return `CommandResponse`; client IP from the HTTP API event (R7.2, R7.5, R7.9)
   - [ ] 14.3 `make package`: `.zip` with `uv pip install --target --python-platform aarch64-manylinux2014` (pydantic, pyyaml; no boto3), plus `src/` and `stories/`; check the size (R13.8)
   - [ ] 14.4 `static/`: xterm.js (vendored, license noted), CRT CSS, `terminal.js` with client-side baud pacing, fake telnet banner, `NO CARRIER` on `carrier_dropped` (R6.4, R7.2, R7.7)
   - [ ] 14.5 `infra/template.yaml`: Lambda (arm64, reserved concurrency), HTTP API, DynamoDB (PAY_PER_REQUEST, TTL `ttl`), S3, CloudFront with `/api/*`, SSM or env for secrets (R13.8)
