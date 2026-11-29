@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] DynamoDB state store (task 14.1)
+**What happened:** a Kiro Crew worker added `DynamoStateStore`: one table, keys `SAVE#<handle>`, `BUDGET#<day>` and `AUTH#<ip>`, each with a `ttl`, and no table scans. The daily budget is one atomic `UpdateItem` with a condition, so two Lambdas cannot both take the last call. A fake client (no network) runs the same tests as `MemoryStore` and `FileStore`. P11, P15, P16, P17 pass. No hypothesis failure. The worker spotted a design flaw while reading it: with a cap of 0 the condition lets the first call through (the counter does not exist yet), so the store now refuses when the cap is 0 (pinned with `@example`).
+**Why it matters:** the Lambda keeps nothing between requests, so these few calls are all that joins two of them.
+**What we learned:** `attribute_not_exists(x) OR x < cap` hides an off-by-one at cap 0; check the empty case of every condition.
+
 ### 2026-11-29 - [crew] Default model switched to Nova Lite
 **What happened:** the user checked at the shell that Claude Haiku 4.5 fails in this AWS account (the Anthropic use-case form was never submitted) while `us.amazon.nova-lite-v1:0` works. A Kiro Crew worker changed the documented `BEDROCK_MODEL_ID` default in `.env.example`, ADR 0006, the cost doc and the README. The env-var mechanism is unchanged.
 **Why it matters:** the deployed demo must use a model that answers today.
