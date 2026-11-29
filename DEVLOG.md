@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Carrier drop (task 12) and tasks 11-12 approved
+**What happened:** the user said "Adelante con las Tareas 11 y 12": the user approved tasks 11 and 12 (gates G3, G4 and G5 stay closed). Task 11 only lacked its log entry; resume and "an ending clears the save" already had tests. Task 12: `engine/carrier.py` decides the drop at the start of each fight round (`DROP_CHANCE = 0.08` in `combat_tuning.py`). The decision depends only on seed and draw count and spends exactly one draw. A dropped round is not played: the fight is saved as it was, the player sees line noise, `+++ATH0` and `NO CARRIER`, and the call ends with `carrier_dropped`. Calling again with the same handle resumes the same round with the same dice ("Carrier restored"). `/drop` forces it, but only with `TELNET_TALES_DEV=1`. Tests: hypothesis for P12 (save, load, continue equals continue), extremes 0 and 1, P4; a loopback Telnet test; a golden transcript. No counterexample found.
+**Why it matters:** this is the signature feature, and it shows the state lives in the engine, not in the connection.
+**What we learned:** a separate value from seed and draw count keeps the d20 stream untouched, so old games and goldens did not change.
+
 ### 2026-11-29 - [crew] Playtest findings: handle prompt, nc diamonds, carried item
 **What happened:** the user played the local Telnet server and found three real problems. (1) The prompt was only
 "Enter your handle:", so `help` and `1` became handles and the menu then looked like help never worked. (2) With

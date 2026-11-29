@@ -90,16 +90,16 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - [x] 10.2 Story encounters wired to combat state
   - [x] DEVLOG entry added
   - Verify: `make check`
-- [ ] 11. State stores and resume
+- [x] 11. State stores and resume
   - [x] 11.1 `server/saves.py`, `server/budget_store.py`, `server/login_attempts.py`: tiny Protocols `SaveStore` (load, save, delete), `DailyBudget`, `LoginAttempts`; `server/state.py`: `StateStore` composition (R10.4) - ADR 0009
   - [x] 11.2 `SaveGame` and `MemoryStore`, `FileStore`: JSON per handle, validation, `.bad` quarantine, in-memory atomic budget (R10.1-R10.3, R10.5) - P11, P15, P16, P17
-  - [ ] DEVLOG entry added
+  - [x] DEVLOG entry added
   - Verify: `make check`
 
-- [ ] 12. Carrier drop
+- [x] 12. Carrier drop
   - [x] 12.1 `engine/carrier.py`: drop decision from engine RNG (R9.1, R9.4)
   - [x] 12.2 Server: save, in-fiction messages, close; resume on reconnect (R9.2, R9.3) - P12
-  - [ ] DEVLOG entry added
+  - [x] DEVLOG entry added
   - Verify: `make check`; forced-drop integration test
 - [ ] 13. LLM narrator chain (Bedrock -> Gemini -> offline; ADR 0006)
   - [ ] 13.1 `narrator/bedrock.py`: Converse API through lazy `boto3`, model only from env `BEDROCK_MODEL_ID`, 8 s timeout (R4.3, R4.6, R4.8, R4.10)
