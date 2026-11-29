@@ -75,3 +75,7 @@ carrier.restored: "Portadora recuperada. Ronda {round}: {name} sigue esperando (
 reject.nothing_to_hint: "El SysOp revisa sus notas. Esta sala no tiene pistas. Qué apuro."
 reject.hints_exhausted: "La línea de pistas está cerrada. Gastaste las 3 de esta llamada."
 reject.no_riddle: "Aquí nadie te pregunta nada. Las paredes hacen como que trabajan."
+puzzle.revealed: "Se abre un camino nuevo: {exit}."
+puzzle.hint: "Pista del SysOp: {text}"
+puzzle.search_nothing: "Buscas. Encuentras polvo, pelusa y un viejo arrepentimiento."
+help.puzzle: "Acertijos: search, hint (3 por llamada), answer <texto> o say <texto>."

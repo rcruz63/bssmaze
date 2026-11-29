@@ -63,6 +63,7 @@ def help_screen(locale: Locale) -> tuple[Block, ...]:
     return (
         line("help.text", locale),
         line("help.combat", locale),
+        line("help.puzzle", locale),
         line("help.settings_title", locale, Role.SYSTEM),
         *settings,
     )

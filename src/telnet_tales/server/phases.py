@@ -5,7 +5,7 @@ from telnet_tales.render.theme import Role
 from telnet_tales.server import screens
 from telnet_tales.server.carrier_drop import restored_blocks
 from telnet_tales.server.context import SessionContext
-from telnet_tales.server.game import describe, load_or_start, narrate_state
+from telnet_tales.server.game import describe, fresh_call, load_or_start, narrate_state
 from telnet_tales.server.handle_rules import HELP_WORDS, handle_problem
 from telnet_tales.server.reply import hang_up, line, reply
 from telnet_tales.server.schema import CommandResponse
@@ -30,6 +30,7 @@ async def start_game(
 ) -> CommandResponse:
     handle = payload.handle or ""
     state, resumed = load_or_start(store, ctx, handle)
+    state = fresh_call(store, handle, state)
     key = "game.resumed" if resumed else "game.new"
     intro = line(key, locale, Role.SYSTEM, handle=handle)
     scene = describe(state, ctx, await narrate_state(state, ctx))

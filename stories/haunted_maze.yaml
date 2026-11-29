@@ -8,7 +8,7 @@ encounters:
     hit_points: 6
     attack_bonus: 1
     damage: 2
-    flavor_hint: bones that click like a modem dialing
+    flavor_hint: bones that click like a modem dialing, and just as impatient
   - id: sysop_ghost
     name: The SysOp's Ghost
     hit_points: 10
@@ -23,7 +23,8 @@ nodes:
       |  *** THE HAUNTED MAZE ***   door game v0.9   |
       |  SysOp: ghost    Callers today: 0            |
       +----------------------------------------------+
-      A rusted gate hums with static. Beyond it, a hall waits in the dark.
+      A rusted gate hums with static. A sign reads: CONNECTING... (since 1987).
+      Beyond it, a hall waits in the dark.
     exits:
       - {label: north, target_id: hall}
     items: []
@@ -32,7 +33,8 @@ nodes:
   - id: hall
     title: The Dark Hall
     text: |
-      Cold air smells of old modems. A lantern hangs on a hook by the door.
+      Cold air smells of hot dust and cold coffee. A lantern hangs on a hook,
+      with a note: BORROWED FROM THE SYSOP. PLEASE RETURN. (He will know.)
       A stair goes down into the black. A passage leads east.
     exits:
       - {label: south, target_id: gate}
@@ -41,12 +43,16 @@ nodes:
         target_id: cellar
         requirement: {item: lantern}
     items: [lantern]
+    hints:
+      - "The note says 'borrowed'. Nobody said you could not borrow it too."
+      - "Take the lantern, then go down. Stairs love people with light."
     encounter: null
     is_ending: false
   - id: maze_a
     title: Maze, First Fork
     text: |
-      Hedges of tangled cable close in. The path splits north and east.
+      Hedges of tangled cable close in. Each is tagged DO NOT UNPLUG.
+      The path splits north and east.
     exits:
       - {label: west, target_id: hall}
       - {label: north, target_id: maze_b}
@@ -57,17 +63,24 @@ nodes:
   - id: maze_b
     title: Maze, Whispering Bend
     text: |
-      A hiss of line noise follows you. The way goes on north.
+      A hiss of line noise follows you, trying to sell you a faster modem.
+      The way goes on north. The hedge to the east sounds oddly hollow.
     exits:
       - {label: south, target_id: maze_a}
       - {label: north, target_id: maze_d}
+      - {label: gap, target_id: maze_c, hidden: true}
+    search:
+      reveals: gap
+      found_line: "You shove the hedge. A gap pops open. Tech support never did."
+      nothing_line: "You poke the hedge again. It has given you all it has."
     items: []
     encounter: null
     is_ending: false
   - id: maze_c
     title: Maze, Flickering Alley
     text: |
-      Screens flicker on the walls. East, the light turns a sick white.
+      Screens flicker on the walls, each stuck at LOADING... 99%.
+      East, the light turns a sick white.
     exits:
       - {label: west, target_id: maze_a}
       - {label: east, target_id: maze_e}
@@ -77,20 +90,35 @@ nodes:
   - id: maze_d
     title: Maze, The Riddle Hatch
     text: |
-      A hatch in the floor asks: "What has keys but opens no door?"
-      A quick mind may answer it.
+      A hatch in the floor clears its throat and asks:
+      "What has keys but opens no door?"
+      It waits. Hatches are patient. (Try: answer <your guess>)
     exits:
       - {label: south, target_id: maze_b}
-      - label: hatch
-        target_id: cellar
-        requirement: {stat: wits, minimum: 2}
+      - {label: hatch, target_id: cellar, hidden: true}
+    riddle:
+      question: "What has keys but opens no door?"
+      answers: [keyboard, a keyboard, keyboards, piano, typewriter, computer keyboard]
+      reveals: hatch
+      success_line: "DING! The hatch swings open and looks very smug about it."
+      attempts: 3
+      wrong_reply_pool:
+        - "'No,' says the hatch. 'But I admire the confidence.'"
+        - "The hatch buzzes like a game show. Try again."
+        - "'Did you try turning it off and on?' Still wrong."
+        - "The hatch has heard worse. Not today, though."
+    hints:
+      - "It lives on a desk, and you hit it all day long."
+      - "You press it. Some of them even make music."
+      - "You are using one right now to talk to a hatch."
     items: []
     encounter: null
     is_ending: false
   - id: maze_e
     title: Maze, The White Static
     text: |
-      The corridor ends in a wall of snow. Something wants you to step in.
+      The corridor ends in a wall of snow. Something whispers: 'Step in.
+      It is fine. Totally fine.' It is not fine.
     exits:
       - {label: west, target_id: maze_c}
       - {label: static, target_id: trapped}
@@ -100,7 +128,8 @@ nodes:
   - id: cellar
     title: The Damp Cellar
     text: |
-      Your lantern shows barrels of dead batteries. A bone-lined arch opens east.
+      Barrels of dead batteries sit in the gloom, all labelled FRESH.
+      A bone-lined arch opens east.
     exits:
       - {label: up, target_id: hall}
       - {label: east, target_id: ossuary}
@@ -110,7 +139,8 @@ nodes:
   - id: ossuary
     title: The Ossuary
     text: |
-      Skulls are stacked to the ceiling. An iron key glints in a rib cage.
+      Skulls are stacked to the ceiling, grinning like they know the cheat code.
+      An iron key glints in a rib cage.
     exits:
       - {label: west, target_id: cellar}
       - {label: north, target_id: crypt_door}
@@ -121,6 +151,7 @@ nodes:
     title: The Sealed Crypt
     text: |
       A rusty door hums with static. The lock is shaped like an iron key.
+      A plaque says: PLEASE KNOCK. (Knocking has been disabled.)
     exits:
       - {label: south, target_id: ossuary}
       - label: north
@@ -133,6 +164,7 @@ nodes:
     title: The SysOp's Crypt
     text: |
       A terminal glows in the dark. The SysOp's ghost looks up from the screen.
+      He has waited since 1993 for someone to say hi. Say it with a sword.
       Behind it, a door marked EXIT shows a sliver of daylight.
     exits:
       - {label: south, target_id: crypt_door}
@@ -144,6 +176,7 @@ nodes:
     title: Daylight
     text: |
       You slip through the door and the line goes quiet.
+      A last bulletin scrolls by: THANKS FOR CALLING. PLEASE CALL AGAIN.
       NO CARRIER. You are free... for now.
     exits: []
     items: []
@@ -154,6 +187,7 @@ nodes:
     title: Lost in the Static
     text: |
       The snow swallows you. The maze keeps one more handle in its list.
+      Your screen says: CONNECTION RESET BY SPOOKY PEER.
       NO CARRIER.
     exits: []
     items: []

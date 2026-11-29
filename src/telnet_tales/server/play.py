@@ -12,6 +12,7 @@ from telnet_tales.server.carrier_drop import drop_response, is_drop
 from telnet_tales.server.combat_view import combat_blocks, is_round
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.game import describe, load_or_start, status_line
+from telnet_tales.server.puzzle_view import PUZZLE_KINDS, puzzle_blocks
 from telnet_tales.server.reply import hang_up, line, reply
 from telnet_tales.server.saves import SaveGame
 from telnet_tales.server.schema import CommandResponse
@@ -33,6 +34,20 @@ def short_result(result: ActionResult, locale: Locale) -> Block:
     return line(key, locale, items=", ".join(names))
 
 
+def fixed_blocks(result: ActionResult, locale: Locale) -> tuple[Block, ...] | None:
+    """Respuestas que no repiten la sala; `None` si hay que narrar el nodo."""
+    kinds = {event.kind for event in result.events}
+    if "help" in kinds:
+        return screens.help_screen(locale)
+    if "quit" in kinds:
+        return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
+    if is_round(result.events):
+        return combat_blocks(result.events, locale)  # La sala no se repite entre rondas.
+    if kinds & PUZZLE_KINDS:
+        return puzzle_blocks(result.events, locale)
+    return (short_result(result, locale),) if kinds & SHORT_RESULTS else None
+
+
 async def outcome_blocks(
     state: GameState, result: ActionResult, ctx: SessionContext, locale: Locale
 ) -> tuple[Block, ...]:
@@ -41,18 +56,11 @@ async def outcome_blocks(
         rejection = result.rejection
         item = rejection.detail.replace("_", " ")
         return (line(f"reject.{rejection.reason.value}", locale, Role.DANGER, item=item),)
-    kinds = {event.kind for event in result.events}
-    if "help" in kinds:
-        return screens.help_screen(locale)
-    if "quit" in kinds:
-        return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
-    if is_round(result.events):
-        return combat_blocks(result.events, locale)  # La sala no se repite entre rondas.
-    if kinds & SHORT_RESULTS:
-        return (short_result(result, locale),)
+    fixed = fixed_blocks(result, locale)
+    if fixed is not None:
+        return fixed
     narration = await ctx.narrator.narrate(build_context(state, ctx.story, result.events))
-    blocks = describe(state, ctx, narration)
-    return (*blocks, *combat_blocks(result.events, locale))
+    return (*describe(state, ctx, narration), *combat_blocks(result.events, locale))
 
 
 def closing_blocks(

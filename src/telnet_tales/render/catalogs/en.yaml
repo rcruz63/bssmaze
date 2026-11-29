@@ -75,3 +75,7 @@ carrier.restored: "Carrier restored. Round {round}: the {name} still waits ({ene
 reject.nothing_to_hint: "The SysOp checks his notes. No hints for this room. Awkward."
 reject.hints_exhausted: "The hint line is closed. You used all 3 hints this call."
 reject.no_riddle: "Nobody here is asking you anything. The walls pretend to be busy."
+puzzle.revealed: "A new way opens: {exit}."
+puzzle.hint: "SysOp hint: {text}"
+puzzle.search_nothing: "You search. You find dust, lint and one old regret."
+help.puzzle: "Puzzles: search, hint (3 per call), answer <words> or say <words>."

@@ -33,6 +33,15 @@ def load_or_start(store: StateStore, ctx: SessionContext, handle: str) -> tuple[
     return state, False
 
 
+def fresh_call(store: StateStore, handle: str, state: GameState) -> GameState:
+    """Cada llamada nueva recupera las pistas (tope por llamada); lo descubierto se conserva."""
+    if state.hints_used == 0:
+        return state
+    renewed = state.model_copy(update={"hints_used": 0})
+    store.save(handle, SaveGame(state=renewed))
+    return renewed
+
+
 def narration_blocks(narration: str, title: str) -> tuple[Block, ...]:
     """El título del nodo se pinta como título; el resto como cuerpo."""
     lines = narration.split("\n")
