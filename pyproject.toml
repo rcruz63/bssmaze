@@ -18,6 +18,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.10",
     "types-pyyaml",
+    "pytest-timeout>=2.4.0",
 ]
 llm = [
     "boto3>=1.44.13",
@@ -39,6 +40,10 @@ packages = ["src/telnet_tales"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "scripts"]
+# Ninguna prueba legítima pasa de unos segundos: un cuelgue debe fallar con la pila, no bloquear.
+# El método "thread" funciona aunque el hilo principal esté atascado y no atienda señales.
+timeout = 60
+timeout_method = "thread"
 
 [tool.ruff]
 line-length = 100

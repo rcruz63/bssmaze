@@ -1,6 +1,7 @@
 """`FileStore`: un JSON por alias para el juego local (R10.1, R10.2)."""
 
 import os
+import uuid
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -32,7 +33,8 @@ class FileSaves:
 
     def save(self, player_id: str, save_game: SaveGame) -> None:
         path = self._path(player_id)
-        temporary = path.with_suffix(".tmp")
+        # Nombre único por escritura: dos guardados a la vez del mismo alias no se pisan el `.tmp`.
+        temporary = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
         temporary.write_text(save_game.model_dump_json(), encoding="utf-8")
         # `replace` es atómico: una caída a mitad de escritura no deja un JSON a medias.
         os.replace(temporary, path)

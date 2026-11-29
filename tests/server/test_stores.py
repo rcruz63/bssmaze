@@ -11,7 +11,9 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from telnet_tales.engine.models import GameState
+from telnet_tales.server.context import load_default_story
 from telnet_tales.server.file_store import FileStore
+from telnet_tales.server.game import new_game
 from telnet_tales.server.login_attempts import MAX_LOCKOUT_SECONDS, lockout_seconds
 from telnet_tales.server.memory_store import MemoryStore
 from telnet_tales.server.saves import InvalidHandleError, SaveGame
@@ -133,3 +135,14 @@ def test_old_save_without_combat_still_loads() -> None:
              "stats": {"wits": 1, "brawn": 1, "luck": 1}}, "node_id": "gate"}  # fmt: skip
     loaded = SaveGame.model_validate({"version": 1, "state": state})
     assert loaded.state.combat is None
+
+
+def test_concurrent_saves_of_one_handle_never_fail_or_corrupt(tmp_path: Path) -> None:
+    # Regresión del cuelgue/fallo intermitente: antes todos compartían un único `.tmp`.
+    store = FileStore(tmp_path)
+    state = new_game("ANA", load_default_story(), 7)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda _: store.save("ANA", SaveGame(state=state)), range(200)))
+    loaded = store.load("ANA")
+    assert loaded is not None and loaded.state == state
+    assert list(tmp_path.glob("*.tmp")) == []

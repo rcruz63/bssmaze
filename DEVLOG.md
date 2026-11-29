@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Flaky test hunt: a real race in the file store, and a timeout net
+**What happened:** `make check` once hung while the store tests ran. We ran the store tests 50 times, the whole suite 27 times, and 300 loops of the two thread-heavy tests under CPU load. A second hang showed up once, in a different thread-heavy test (the Bedrock timeout test), and no stress run reproduced either hang. So we do not claim to know that cause. While reading the code we did find a real bug: `FileStore.save` wrote every save of a handle to the same `.tmp` file, so two saves at once could crash with `FileNotFoundError`. A new test with 8 threads saving the same handle failed before the fix and passes after it (each save now uses its own temp name). We also added `pytest-timeout` (60 s, thread method): a hang now fails with a stack dump instead of blocking the run, so the next one will name its test.
+**Why it matters:** a hang in the checks blocks every commit; now it cannot block silently.
+**What we learned:** a green stress run does not prove a rare hang is gone; make it fail loudly and keep the evidence.
+
 ### 2026-11-29 - [crew] Public demo stack deployed (tasks 14.5, 14.10)
 **What happened:** a new template `infra/demo/template.yaml` created the stack `telnet-tales-demo` in us-east-1 on the first try. It has one Lambda (reserved concurrency 5), an API with throttling (burst 10, 5 per second), one DynamoDB table, a private bucket behind CloudFront with security headers, and three alarms that send email. Live checks through CloudFront: login works, Nova Lite adds narration to turns (the daily counter read 5), GET and oversized bodies and missing tokens are refused, a wrong password locks the caller out (2 s at first, 15 min at most). The agent cannot copy files to S3, so uploading `static/` is a step for the user, written in `docs/despliegue-aws.md`.
 **Why it matters:** the judges get a public URL, and the spend is capped in layers.
