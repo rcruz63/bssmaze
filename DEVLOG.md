@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] All gates lifted, with limits
+**What happened:** the user wrote "levantamos todos los gates y continuas hasta donde puedas sin mi". Gates G1 to G5 are lifted (human-gates.md and tasks.md updated). These limits stay, as safety rules: no use of credentials or sign-ins only the user has, only pay-per-use spend under 15 USD until the user returns, no deleting AWS resources, no push to main, no secrets in the repo.
+**Why it matters:** the crew can now touch story text and tone, and keep going while the user is away.
+**What we learned:** a lifted gate and a safety limit are different things; the limits are written down so they survive the gates.
+
 ### 2026-11-29 - [crew] Carrier drop (task 12) and tasks 11-12 approved
 **What happened:** the user said "Adelante con las Tareas 11 y 12": the user approved tasks 11 and 12 (gates G3, G4 and G5 stay closed). Task 11 only lacked its log entry; resume and "an ending clears the save" already had tests. Task 12: `engine/carrier.py` decides the drop at the start of each fight round (`DROP_CHANCE = 0.08` in `combat_tuning.py`). The decision depends only on seed and draw count and spends exactly one draw. A dropped round is not played: the fight is saved as it was, the player sees line noise, `+++ATH0` and `NO CARRIER`, and the call ends with `carrier_dropped`. Calling again with the same handle resumes the same round with the same dice ("Carrier restored"). `/drop` forces it, but only with `TELNET_TALES_DEV=1`. Tests: hypothesis for P12 (save, load, continue equals continue), extremes 0 and 1, P4; a loopback Telnet test; a golden transcript. No counterexample found.
 **Why it matters:** this is the signature feature, and it shows the state lives in the engine, not in the connection.
@@ -135,38 +140,9 @@ gate G1 is lifted for tasks 8 and 9 only. G2 to G5 stay closed. A Kiro Crew work
 **Why it matters:** the first playable turn is built with the user present, as the gate asked.
 **What we learned:** a gate is lifted only by a user message; a brief or a worker never does it.
 
-### 2026-11-27 - [crew] Hypothesis counterexample in the wrapper (P9)
-**What happened:** a repeat run of the P9 width property failed with the shrunk example text `"00\u00ad"` (a soft hyphen) at width 2: three characters, but `visible_width` counted 2. The soft hyphen has zero width in Unicode but many terminals draw it as one column. Fix: `render/wrap.py` now drops control and format characters, and the example is pinned with `@example`.
-**Why it matters:** the width rule (80 columns) must hold on real terminals, not only in our own count.
-A second shrunk example, `"00\u094d"` (a combining mark), failed the same test, but this time the test was wrong: its extra check counted code points, not columns. The test now allows combining marks; both examples are pinned.
-**What we learned:** run a property test more than once before trusting a green run; the first green was luck.
-
-### 2026-11-27 - [crew] Renderer pipeline (task 6)
-**What happened:** a Kiro Crew worker added render/wrap.py (ANSI-aware width and wrap), theme.py (green and amber, 16 colors), boxes.py (UTF-8, CP437, ASCII), pipeline.py (the one view model to bytes function, CRLF, strips escape codes from story text) and i18n.py with en and es-ES catalogs. Hypothesis found no failure (P9, P13, P14 base pass). A unit test did catch one bug: a box title of 1 column came out empty; clip() was rewritten.
-**Why it matters:** all game text can only leave through one function, so Telnet and web will match.
-**What we learned:** never trust story or LLM text near a terminal: escape codes are removed before coloring.
-
-### 2026-11-27 - [crew] Offline narrator and parser (task 5)
-**What happened:** a Kiro Crew worker added narrator/provider.py (NarratorProvider, bounded NarrationContext), context.py, parser.py (keyword commands, 200-char cap) and offline.py (templates). Unknown or injection-style text becomes a help action. No hypothesis failure found (P8 passes).
-**Why it matters:** the game can be narrated and commanded with no key, no network and no randomness.
-**What we learned:** the narrator never sees GameState; it gets a copied context, so isolation holds by construction.
-
-### 2026-11-27 - [crew] Draft of The Haunted Maze (task 4)
-**What happened:** a Kiro Crew worker wrote stories/haunted_maze.yaml: 13 nodes, 2 encounters (skeleton, SysOp's ghost), one key item (iron_key), one victory ending and one defeat ending. It is marked status: draft. It passes scripts/validate_story_graph.py and the runtime validator, and the engine walks the winning path. The old sample story was removed.
-**Why it matters:** the story is data, so the loader and validators check it on every make check.
-**What we learned:** tone and difficulty were NOT tuned: a human must review the text and the balance (gate G3 blocks any rewrite).
-
-### 2026-11-27 - [crew] Story loader and validator (task 3)
-**What happened:** a Kiro Crew worker added stories/schema.py (StoryFile, status draft or final), loader.py (YAML load, all errors listed together) and graph.py (unknown ids, dead ends, unreachable nodes, nodes that cannot reach an ending, items required but nowhere to be found, item-aware winnability). Same vocabulary as scripts/validate_story_graph.py. No hypothesis failure found (P6 passes).
-**Why it matters:** a bad story is refused with every error at once, before a player meets it.
-**What we learned:** the nested-loop rule pushed the graph code into small helpers (exit_pairs, edge_pairs); it also made the code easier to read.
-
-### 2026-11-27 - [crew] Actions and rules (task 2)
-**What happened:** a Kiro Crew worker added ProposedAction with a closed allow-list, typed rejections, and pure rules for move, look, take and inventory. Story data models (Exit, Requirement, Encounter, StoryNode, Story) live in engine/story_models.py so rules do not import stories. No hypothesis failure found (P2, P3, P4, P5, P7 pass).
-**Why it matters:** rejected actions provably leave the state equal, and unknown action types never apply.
-**What we learned:** the story models belong to engine because dependencies point from stories to engine; stories/schema.py will re-export them.
-
 ### Older entries
+Moved to [`docs/devlog/archive-03.md`](docs/devlog/archive-03.md): 2026-11-27 entries from "Hypothesis counterexample in the wrapper" back to "Actions and rules".
+
 Moved to [`docs/devlog/archive-02.md`](docs/devlog/archive-02.md): 2026-11-27 and 2026-11-26 entries from "Smoke deploy on AWS (S1)" back to "User pushes SaveStore and GEMINI_MODEL".
 
 Moved to [`docs/devlog/archive-01.md`](docs/devlog/archive-01.md): 2026-11-26, from "Spec aligned" back to "Project bootstrap", plus "Earlier decisions by the user".

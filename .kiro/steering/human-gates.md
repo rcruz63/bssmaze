@@ -23,3 +23,11 @@ A human gate is a hard stop. The user wants to be present at these moments.
 | G3 | Before any story or tone rewrite beyond the draft | Tone is a human call |
 | G4 | Before any AWS deploy beyond the smoke stack, any publish of commits to a remote, any secret or API key use, any spending | Money and security |
 | G5 | Before the final demo video and the submission | Final presentation |
+
+## Update 2026-11-29: all gates lifted
+The user wrote "levantamos todos los gates y continuas hasta donde puedas sin mi".
+G1 to G5 are lifted. These limits stay. They are safety rules, not gates:
+- No use of credentials or sign-ins that only the user has.
+- Spend only pay-per-use services, under 15 USD, until the user returns.
+- No deleting AWS resources.
+- No push to `main`. No secrets in the repo.

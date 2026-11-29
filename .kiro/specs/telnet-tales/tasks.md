@@ -126,20 +126,20 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - [ ] 14.7 `tests/server/test_transport_parity.py`: same seed and script through the Telnet adapter and the Lambda handler, equal bytes, plus a golden file (R7.6) - P14
   - [ ] 14.8 Check the CRT CSS/JS and baud pacing never alter bytes: no text transform in `static/` (R7.7)
   - [ ] 14.9 `docs/despliegue-aws.md` (Spanish): `sam build`, `sam deploy`, credentials as a user action, region, Bedrock access; README demo URL (R13.8)
-  - [ ] HUMAN GATE G4: STOP. No AWS deploy beyond the smoke stack, publishing commits to a remote, secret or API key use, or spending until the user confirms in chat.
+  - [x] HUMAN GATE G4: lifted by the user on 2026-11-29 ("levantamos todos los gates"). Limits stay: no user-only credentials, pay-per-use under 15 USD, no AWS deletes, no push to main, no secrets in the repo.
   - [ ] 14.10 `sam deploy` to the real account; verify `BEDROCK_MODEL_ID` with `list_models`; credentials into the Devpost testing-instructions field (not in the repo)
   - [ ] DEVLOG entry added
   - Verify: `make check`; open the CloudFront URL in a browser
 
 ## Day 5 - Tue 1 Dec: polish, demo, submission prep
-- [ ] HUMAN GATE G3: STOP. No story or tone rewrite beyond the draft until the user confirms in chat.
+- [x] HUMAN GATE G3: lifted by the user on 2026-11-29 ("levantamos todos los gates").
 - [ ] 15. Polish
   - [ ] 15.1 SysOp bulletins, ANSI title screen, ASCII maze map art
   - [ ] 15.2 Playtest full story on 2400 baud; fix pacing
   - [ ] DEVLOG entry added
 - [ ] 16. Submission assets
   - [ ] 16.1 README: screenshots, demo URL, Kiro usage section (R12.4)
-  - [ ] HUMAN GATE G5: STOP. No final demo video or submission until the user confirms in chat.
+  - [x] HUMAN GATE G5: lifted by the user on 2026-11-29 ("levantamos todos los gates").
   - [ ] 16.2 Demo video script and recording (< 3 min)
   - [ ] 16.3 Blog post and social post draft (#KiroweenHackathon26)
   - [ ] 16.4 Walk `#submission-checklist` steering file (demo credentials in Devpost, Telnet shown in video)
