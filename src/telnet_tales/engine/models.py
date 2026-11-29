@@ -53,3 +53,6 @@ class GameState(FrozenModel):
     flags: frozenset[str] = frozenset()
     turn: int = Field(default=0, ge=0)
     combat: CombatState | None = None
+    # Salidas ocultas ya reveladas (`nodo:etiqueta`); los guardados antiguos arrancan vacíos.
+    revealed_exits: frozenset[str] = frozenset()
+    hints_used: int = Field(default=0, ge=0)  # Pistas gastadas en esta llamada (tope en el motor).

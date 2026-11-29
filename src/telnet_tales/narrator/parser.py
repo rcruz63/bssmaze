@@ -13,6 +13,7 @@ VERBS: dict[str, ActionType] = {
     "flee": "flee", "run": "flee",
     "inventory": "inventory", "inv": "inventory", "i": "inventory",
     "help": "help", "?": "help",
+    "answer": "answer", "say": "answer", "search": "search", "hint": "hint",
     "quit": "quit", "bye": "quit", "logoff": "quit", "hangup": "quit",
 }  # fmt: skip
 DIRECTIONS = {"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "d": "down"}

@@ -29,6 +29,24 @@ class Exit(FrozenModel):
     label: str = Field(min_length=1)
     target_id: str = Field(min_length=1)
     requirement: Requirement | None = None
+    # Una salida oculta no se lista hasta que el motor la revela (acertijo o `search`).
+    hidden: bool = False
+
+
+class Riddle(FrozenModel):
+    # Todo el texto gracioso vive en la historia; el motor solo compara respuestas normalizadas.
+    question: str = Field(min_length=1)
+    answers: tuple[str, ...] = Field(min_length=1)
+    reveals: str = Field(min_length=1)  # Etiqueta de la salida oculta que abre la respuesta.
+    success_line: str = Field(min_length=1)
+    wrong_reply_pool: tuple[str, ...] = Field(min_length=1)
+    attempts: int = Field(default=3, ge=1)  # Fallos tras los cuales el acertijo regala una pista.
+
+
+class SearchSpot(FrozenModel):
+    reveals: str = Field(min_length=1)
+    found_line: str = Field(min_length=1)
+    nothing_line: str = Field(min_length=1)  # Respuesta cuando ya se encontró o no hay nada.
 
 
 class Encounter(FrozenModel):
@@ -51,6 +69,9 @@ class StoryNode(FrozenModel):
     is_ending: bool = False
     # Solo los finales distinguen victoria de derrota; así se comprueba que la historia es ganable.
     outcome: Literal["victory", "defeat"] | None = None
+    riddle: Riddle | None = None
+    search: SearchSpot | None = None
+    hints: tuple[str, ...] = ()  # Pistas progresivas de la sala, de la más vaga a la más clara.
 
 
 class Story(FrozenModel):

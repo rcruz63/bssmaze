@@ -5,6 +5,7 @@ from hypothesis import strategies as st
 
 from telnet_tales.engine.story_models import Exit, Requirement, Story, StoryNode
 from telnet_tales.stories.graph import closure, is_winnable, validate_graph
+from tests.engine.riddle_fixture import make_riddle_story
 from tests.engine.story_fixture import make_story
 
 
@@ -93,3 +94,11 @@ def test_p6_valid_story_reaches_everything_and_ends(
     edges = {k: tuple(v[0]) for k, v in spec.items()}
     assert closure([start], edges) == set(spec)
     assert all(reaches(name, endings, spec) for name in spec)
+
+
+def test_hidden_exits_count_for_reachability_and_must_be_revealed() -> None:
+    story = make_riddle_story()
+    assert validate_graph(story) == []
+    room = story.nodes["room"].model_copy(update={"riddle": None, "search": None})
+    broken = story.model_copy(update={"nodes": {**story.nodes, "room": room}})
+    assert any("never revealed" in error for error in validate_graph(broken))

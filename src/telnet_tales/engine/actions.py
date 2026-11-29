@@ -7,7 +7,10 @@ from pydantic import Field, ValidationError
 
 from telnet_tales.engine.models import FrozenModel
 
-ActionType = Literal["move", "look", "take", "use", "attack", "flee", "inventory", "help", "quit"]
+ActionType = Literal[
+    "move", "look", "take", "use", "attack", "flee", "inventory", "help", "quit",
+    "answer", "search", "hint",
+]  # fmt: skip
 ALLOWED_ACTIONS: frozenset[str] = frozenset(get_args(ActionType))
 MAX_TARGET_LENGTH = 40  # El texto del jugador está acotado: un objetivo largo nunca es válido.
 
@@ -30,6 +33,9 @@ class RejectionReason(StrEnum):
     NOT_AVAILABLE = "not_available"
     IN_COMBAT = "in_combat"
     GAME_OVER = "game_over"
+    NOTHING_TO_HINT = "nothing_to_hint"
+    HINTS_EXHAUSTED = "hints_exhausted"
+    NO_RIDDLE = "no_riddle"
 
 
 class Rejection(FrozenModel):

@@ -89,6 +89,38 @@ def check_required_items(story: Story) -> list[str]:
     ]
 
 
+def puzzle_targets(node: StoryNode) -> list[str]:
+    """Etiquetas que el acertijo y la búsqueda dicen revelar; deben ser salidas ocultas."""
+    found = [node.riddle.reveals if node.riddle else "", node.search.reveals if node.search else ""]
+    return [label for label in found if label]
+
+
+def hidden_labels(node: StoryNode) -> set[str]:
+    return {e.label for e in node.exits if e.hidden}
+
+
+def node_reveal_errors(node: StoryNode) -> list[str]:
+    hidden = {e.label for e in node.exits if e.hidden}
+    return [
+        f"node {node.id!r}: puzzle reveals {label!r}, which is not a hidden exit"
+        for label in puzzle_targets(node)
+        if label not in hidden
+    ]
+
+
+def check_reveals(story: Story) -> list[str]:
+    return list(chain.from_iterable(map(node_reveal_errors, story.nodes.values())))
+
+
+def check_unrevealed(story: Story) -> list[str]:
+    """Una salida oculta que nadie revela sería un callejón sin salida disfrazado."""
+    return [
+        f"node {n.id!r}: hidden exit {e.label!r} is never revealed"
+        for n, e in exit_pairs(story)
+        if e.hidden and e.label not in puzzle_targets(n)
+    ]
+
+
 def check_dead_ends(story: Story) -> list[str]:
     return [
         f"node {n.id!r} has no exits and is not is_ending: true"
@@ -119,6 +151,8 @@ def validate_graph(story: Story) -> list[str]:
         check_targets,
         check_encounters,
         check_required_items,
+        check_reveals,
+        check_unrevealed,
         check_dead_ends,
         check_reachability,
     )

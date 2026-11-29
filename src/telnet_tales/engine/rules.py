@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from telnet_tales.engine import carrier, combat
+from telnet_tales.engine import carrier, combat, riddles
 from telnet_tales.engine.actions import (
     ActionResult,
     GameEvent,
@@ -11,6 +11,7 @@ from telnet_tales.engine.actions import (
     reject,
 )
 from telnet_tales.engine.models import MAX_INVENTORY, GameState
+from telnet_tales.engine.reveal import visible_exits
 from telnet_tales.engine.story_models import Exit, Requirement, Story, StoryNode
 
 Handler = Callable[[GameState, ProposedAction, Story], tuple[GameState, ActionResult]]
@@ -42,14 +43,14 @@ def _accept(state: GameState, *events: GameEvent) -> tuple[GameState, ActionResu
     return state, ActionResult(ok=True, events=events)
 
 
-def _find_exit(node: StoryNode, target: str) -> Exit | None:
+def _find_exit(state: GameState, node: StoryNode, target: str) -> Exit | None:
     wanted = normalize(target)
-    return next((e for e in node.exits if normalize(e.label) == wanted), None)
+    return next((e for e in visible_exits(state, node) if normalize(e.label) == wanted), None)
 
 
 def _move(state: GameState, action: ProposedAction, story: Story) -> tuple[GameState, ActionResult]:
     node = story.nodes[state.node_id]
-    chosen = _find_exit(node, action.target or "")
+    chosen = _find_exit(state, node, action.target or "")
     if chosen is None:
         return state, reject(RejectionReason.NO_SUCH_EXIT, "No such way out.")
     if not requirement_met(state, chosen.requirement):
@@ -99,7 +100,7 @@ def _unavailable(
     return state, reject(RejectionReason.NOT_AVAILABLE, "You cannot do that yet.")
 
 
-NEEDS_TARGET = frozenset({"move", "take"})
+NEEDS_TARGET = frozenset({"move", "take", "answer"})
 
 HANDLERS: dict[str, Handler] = {
     "move": _move,
@@ -110,8 +111,13 @@ HANDLERS: dict[str, Handler] = {
     "quit": _session_only,
     "attack": combat.attack,
     "flee": combat.flee,
+    "answer": riddles.answer,
+    "search": riddles.search,
+    "hint": riddles.hint,
 }
-BLOCKED_IN_COMBAT = frozenset({"move", "take", "use"})  # En plena pelea solo se ataca o se huye.
+BLOCKED_IN_COMBAT = frozenset(
+    {"move", "take", "use", "answer", "search"}
+)  # En plena pelea solo se ataca o se huye.
 
 
 ROUND_ACTIONS = frozenset({"attack", "flee"})  # Cada una abre una ronda de combate.
