@@ -7,6 +7,7 @@ from telnet_tales.narrator.context import build_context
 from telnet_tales.render.i18n import Locale
 from telnet_tales.render.pipeline import Block, Text
 from telnet_tales.render.theme import Role
+from telnet_tales.server import screens
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.game import describe, load_or_start, status_line
 from telnet_tales.server.reply import hang_up, line, reply
@@ -32,7 +33,7 @@ async def outcome_blocks(
         return (line(f"reject.{result.rejection.reason.value}", locale, Role.DANGER),)
     kinds = {event.kind for event in result.events}
     if "help" in kinds:
-        return (line("help.text", locale),)
+        return screens.help_screen(locale)
     if "quit" in kinds:
         return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
     narration = await ctx.narrator.narrate(build_context(state, ctx.story, result.events))

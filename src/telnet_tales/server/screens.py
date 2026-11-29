@@ -32,3 +32,22 @@ def menu(locale: Locale) -> tuple[Block, ...]:
 
 def welcome(locale: Locale) -> tuple[Block, ...]:
     return (bulletins(locale), *menu(locale))
+
+
+HELP_SETTING_NAMES = (
+    "green",
+    "amber",
+    "en",
+    "es",
+    "es_more",
+    "ascii",
+    "ascii_more",
+    "utf8",
+    "restart",
+)
+HELP_SETTING_KEYS = tuple(f"help.{name}" for name in HELP_SETTING_NAMES)
+
+
+def help_screen(locale: Locale) -> tuple[Block, ...]:
+    settings = tuple(line(key, locale) for key in HELP_SETTING_KEYS)
+    return (line("help.text", locale), line("help.settings_title", locale, Role.SYSTEM), *settings)

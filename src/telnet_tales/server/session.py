@@ -4,6 +4,7 @@ Sin estado entre llamadas: el token lleva la fase y los contadores; la partida e
 `StateStore`. Telnet local y Lambda solo mueven bytes alrededor de esta función (ADR 0008).
 """
 
+from telnet_tales.render.pipeline import Block
 from telnet_tales.render.theme import Role
 from telnet_tales.server import phases, screens
 from telnet_tales.server.auth import authenticate
@@ -31,6 +32,16 @@ def handle_login(
     return reply(ctx, None, (line(key, "en", Role.DANGER),), error=result)
 
 
+def setting_blocks(before: TokenPayload, after: TokenPayload) -> tuple[Block, ...]:
+    done = line("settings.changed", after.locale, Role.SYSTEM)
+    if after.locale == before.locale:
+        return (done,)
+    return (
+        done,
+        line("settings.locale_note", after.locale, Role.SYSTEM),
+    )  # Avisa: la historia no se traduce.
+
+
 async def dispatch(
     store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
 ) -> CommandResponse:
@@ -38,7 +49,7 @@ async def dispatch(
         return await restart_game(store, ctx, payload)
     changed = apply_setting(payload, text)
     if changed is not None:
-        return reply(ctx, changed, (line("settings.changed", changed.locale, Role.SYSTEM),))
+        return reply(ctx, changed, setting_blocks(payload, changed))
     if payload.phase == "handle":
         return phases.choose_handle(ctx, payload, text)
     if payload.phase == "menu":
