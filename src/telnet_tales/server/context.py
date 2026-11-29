@@ -10,6 +10,7 @@ from telnet_tales.engine.combat_tuning import DROP_CHANCE
 from telnet_tales.engine.story_models import Story
 from telnet_tales.narrator.offline import OfflineNarrator
 from telnet_tales.narrator.provider import NarratorProvider
+from telnet_tales.narrator.turn import LlmGate
 from telnet_tales.server.auth import AuthConfig
 from telnet_tales.stories.loader import load_story
 
@@ -29,6 +30,8 @@ class SessionContext:
     auth: AuthConfig
     client_id: str = "local"
     narrator: NarratorProvider = field(default_factory=OfflineNarrator)
+    # `None` = todo offline (valor por defecto: nada gasta dinero salvo que el arranque lo pida).
+    llm: LlmGate | None = None
     now: Callable[[], float] = time.time
     new_seed: Callable[[], int] = random_seed
     call_limit: int = DEFAULT_CALL_LIMIT

@@ -1,9 +1,12 @@
 """Un turno de juego: interpretar, validar con el motor, guardar y narrar (R8.2, R5)."""
 
+from dataclasses import replace
+
 from telnet_tales.engine.actions import ActionResult
 from telnet_tales.engine.models import GameState
 from telnet_tales.engine.rules import apply_action
 from telnet_tales.narrator.context import build_context
+from telnet_tales.narrator.turn import TurnNarrator
 from telnet_tales.render.i18n import Locale
 from telnet_tales.render.pipeline import Block, Text
 from telnet_tales.render.theme import Role
@@ -78,6 +81,33 @@ def closing_blocks(
     return (BLANK, status_line(state, locale, ctx.call_limit - used)), False
 
 
+def saving_notice(narrator: TurnNarrator, locale: Locale) -> tuple[Block, ...]:
+    """Una sola línea en ficción, en el turno en que el tope apaga el LLM (R13.6)."""
+    if not narrator.budget.notice_due:
+        return ()
+    return (line("llm.saving_bandwidth", locale, Role.SYSTEM),)
+
+
+def attach_llm(
+    ctx: SessionContext, payload: TokenPayload
+) -> tuple[SessionContext, TurnNarrator | None]:
+    """Con LLM configurado, el narrador de este turno lleva el contador de la sesión."""
+    if ctx.llm is None:
+        return ctx, None
+    narrator = ctx.llm.for_turn(payload.llm_calls)
+    return replace(ctx, narrator=narrator), narrator
+
+
+def settle_llm(
+    payload: TokenPayload, narrator: TurnNarrator | None, blocks: tuple[Block, ...]
+) -> tuple[TokenPayload, tuple[Block, ...]]:
+    """Guarda en el token las llamadas gastadas y añade el aviso si el tope apagó el LLM."""
+    if narrator is None:
+        return payload, blocks
+    spent = payload.model_copy(update={"llm_calls": narrator.budget.used})
+    return spent, (*blocks, *saving_notice(narrator, payload.locale))
+
+
 async def take_turn(
     store: StateStore,
     ctx: SessionContext,
@@ -86,6 +116,7 @@ async def take_turn(
     force_drop: bool = False,
 ) -> CommandResponse:
     handle = payload.handle or ""
+    ctx, turn_narrator = attach_llm(ctx, payload)
     state, _ = load_or_start(store, ctx, handle)
     action = await ctx.narrator.interpret(text, build_context(state, ctx.story))
     forced = force_drop or ctx.force_drop
@@ -93,12 +124,13 @@ async def take_turn(
     if result.ok:
         store.save(handle, SaveGame(state=state))  # También en una caída: la ronda queda intacta.
     if is_drop(result):
-        return drop_response(ctx, payload)
+        return drop_response(ctx, settle_llm(payload, turn_narrator, ())[0])
     used = payload.turns_used + 1
     quit_now = result.ok and action.action_type == "quit"
     tail, over = closing_blocks(state, ctx, payload.locale, quit_now, used)
     if ctx.story.nodes[state.node_id].is_ending:
         store.delete(handle)  # Un final cierra la partida: la próxima llamada empieza de cero.
     blocks = await outcome_blocks(state, result, ctx, payload.locale)
-    updated = payload.model_copy(update={"turns_used": used})
+    updated, blocks = settle_llm(payload, turn_narrator, blocks)
+    updated = updated.model_copy(update={"turns_used": used})
     return reply(ctx, updated, (*blocks, *tail), ending=over)
