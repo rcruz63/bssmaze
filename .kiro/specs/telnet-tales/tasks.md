@@ -61,7 +61,7 @@ Dec is buffer for submission (deadline 4 Dec).
   - [x] 6.4 `render/i18n.py` + `en.yaml`/`es-ES.yaml` catalogs (R11) - P13
   - [x] DEVLOG entry added
   - Verify: `make check`
-- [ ] HUMAN GATE G1: STOP. Do not start any task below until the user confirms in chat. Playtest feel: first playable turn.
+- [x] HUMAN GATE G1: STOP. Do not start any task below until the user confirms in chat. Playtest feel: first playable turn. (Lifted by the user on 2026-11-29: "Proceded con la tarea 7!")
 - [ ] 7. Session facade, auth and HTTP schema (transport-neutral)
   - [ ] 7.1 `server/session.py`: facade `handle_command(store, request) -> response`, stateless per command: login, handle, bulletins, menu, turn (R8.1, R7.9)
   - [ ] 7.2 Call time limit counted in the token and `NO CARRIER` (R8.2, R8.3)

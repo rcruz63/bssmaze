@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Human gate G1 lifted
+**What happened:** the user wrote "Proceded con la tarea 7!" in chat, which lifts gate G1 (playtest feel, before the session facade). The marker in `tasks.md` is ticked with the date. Gates G2 to G5 stay in force.
+**Why it matters:** the first playable turn is built with the user present, as the gate asked.
+**What we learned:** a gate is lifted only by a user message; a brief or a worker never does it.
+
 ### 2026-11-27 - [crew] Hypothesis counterexample in the wrapper (P9)
 **What happened:** a repeat run of the P9 width property failed with the shrunk example text `"00\u00ad"` (a soft hyphen) at width 2: three characters, but `visible_width` counted 2. The soft hyphen has zero width in Unicode but many terminals draw it as one column. Fix: `render/wrap.py` now drops control and format characters, and the example is pinned with `@example`.
 **Why it matters:** the width rule (80 columns) must hold on real terminals, not only in our own count.
