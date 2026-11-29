@@ -36,3 +36,7 @@ smoke-deploy:
 # Zip de la Lambda (tarea 14.3): dist/telnet-tales.zip, arm64, sin boto3.
 package:
 	uv run python scripts/build_package.py
+
+# Terminal CRT local (tarea 14.4): http://127.0.0.1:8080, login guest / guest, narrador offline.
+web:
+	uv run python scripts/serve_web.py --port $(or $(PORT),8080)

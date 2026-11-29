@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] CRT web terminal and local web server (tasks 14.4, 14.8)
+**What happened:** a Kiro Crew worker built `static/`: vendored xterm.js 6.0.0 (MIT, hashes recorded), a CRT page with scanlines, phosphor glow, a green/amber switch and a flicker that stops under `prefers-reduced-motion`, the fake Telnet banner, a masked password, backspace editing, 2400/9600/off pacing done only in the browser, `NO CARRIER` then a redial button, funny modem messages on network errors, and a visible text box for screen readers. The token lives in memory only. `make web` runs it locally against the same Lambda handler. Tests: a node test (6 cases, including a property that paced chunks joined equal the input bytes) and Python checks that fail if any script or style touches the server text (`replace`, `trim`, `text-transform`...). A smoke run of the real `terminal.js` against the local server walked login, handle, menu and a move. No hypothesis failure. Two small finds: `HTTPServer` spent 35 s resolving the host name on bind, so the dev server skips that; and `justify-content` matched my own "no `content:`" check, so the regex now needs a word edge. The screenshot was not captured: the browser tool refuses loopback addresses.
+**Why it matters:** judges see the BBS in a browser, and what they read is exactly what the engine sent.
+**What we learned:** a rule like "never transform text" is cheap to test as a grep if only one file may touch the text.
+
 ### 2026-11-29 - [crew] Lambda zip with `make package` (task 14.3)
 **What happened:** a Kiro Crew worker added `scripts/build_package.py` and `make package`. It installs only pydantic, pyyaml and their three small helpers, at the exact versions of `uv.lock`, as Linux arm64 wheels (no compiler), then adds `telnet_tales/` and `stories/`. Result: `dist/telnet-tales.zip`, 3.3 MB (10 MB unzipped). No boto3 (Lambda has it), no google-genai, no telnetlib3. A test copies the same layout to a clean interpreter and calls the handler: GET gives 405, POST gives the login screen. One fix came out of it: the story path assumed the repo layout, so it now also looks next to the package, as in the zip.
 **Why it matters:** the deploy phase only has to upload one small file.

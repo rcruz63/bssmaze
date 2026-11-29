@@ -72,6 +72,14 @@ pacing off. Options: `--saves DIR`, `--max-sessions N`, `--idle SECONDS`, `--see
 Set `WEB_USER` and `WEB_PASSWORD` to change the login. Details (Spanish):
 [`docs/telnet-local.es.md`](docs/telnet-local.es.md).
 
+## Web terminal (CRT)
+`make web` serves the CRT terminal at http://127.0.0.1:8080 (login `guest` / `guest`, offline
+narrator). It calls the same Lambda handler as the deployed demo. Scanlines, phosphor glow,
+green/amber switch, 2400/9600/off baud pacing in the browser, `NO CARRIER` and redial.
+The server text is painted byte for byte; only the pace changes. `make package` builds
+`dist/telnet-tales.zip` for Lambda. Details: [`docs/terminal-web.es.md`](docs/terminal-web.es.md).
+Third party: xterm.js 6.0.0 (MIT), vendored in `static/vendor/` with its hashes.
+
 ## Carrier drop (signature feature)
 In a fight, the engine draws the drop at the start of each round (`DROP_CHANCE = 0.08` in
 `engine/combat_tuning.py`). On a drop the game is saved, you see `+++ATH0` and `NO CARRIER`, and the
