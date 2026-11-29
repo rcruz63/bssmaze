@@ -55,7 +55,10 @@ def _move(state: GameState, action: ProposedAction, story: Story) -> tuple[GameS
         return state, reject(RejectionReason.NO_SUCH_EXIT, "No such way out.")
     if not requirement_met(state, chosen.requirement):
         return state, reject(RejectionReason.REQUIREMENT_NOT_MET, "Something blocks the way.")
-    moved = state.model_copy(update={"node_id": chosen.target_id, "turn": state.turn + 1})
+    seen = state.visited | {state.node_id, chosen.target_id}
+    moved = state.model_copy(
+        update={"node_id": chosen.target_id, "turn": state.turn + 1, "visited": seen}
+    )
     entered, fight = combat.start_if_encounter(moved, story, state.node_id)
     return _accept(entered, GameEvent(kind="moved", detail=chosen.target_id), *fight)
 

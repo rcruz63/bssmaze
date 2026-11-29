@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Polish: title screen, rotating bulletins, `map` command (task 15.1)
+**What happened:** the login now shows a boxed ghost and title, then the project tagline. Eight short bulletins rotate by the session seed (two shown, never the same two in a row of seeds, all eight come up over 8 seeds). A new `map` command draws only the rooms you have visited, with `<Room>` for where you are and `[?]` for a room whose exit you have already seen. The engine keeps a `visited` set (new field, old saves still load); the story file only gained a grid spot and a short label per room, no story text changed. Hidden exits and unvisited rooms are never drawn (tests check the map against the story). `map` costs no turn and changes no state. A hypothesis property (P18) checks that `visited` only grows and always holds the room you are in. Goldens changed on purpose.
+**Why it matters:** the first screen is the first impression, and the map helps judges who get lost in the maze without spoiling it.
+**What we learned:** the "no nested loop" rule also caught a two-`for` list comprehension in the first draft of the map code.
+
 ### 2026-11-29 - [crew] Flaky test hunt: a real race in the file store, and a timeout net
 **What happened:** `make check` once hung while the store tests ran. We ran the store tests 50 times, the whole suite 27 times, and 300 loops of the two thread-heavy tests under CPU load. A second hang showed up once, in a different thread-heavy test (the Bedrock timeout test), and no stress run reproduced either hang. So we do not claim to know that cause. While reading the code we did find a real bug: `FileStore.save` wrote every save of a handle to the same `.tmp` file, so two saves at once could crash with `FileNotFoundError`. A new test with 8 threads saving the same handle failed before the fix and passes after it (each save now uses its own temp name). We also added `pytest-timeout` (60 s, thread method): a hang now fails with a stack dump instead of blocking the run, so the next one will name its test.
 **Why it matters:** a hang in the checks blocks every commit; now it cannot block silently.

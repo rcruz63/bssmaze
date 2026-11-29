@@ -28,7 +28,7 @@ nodes:
     exits:
       - {label: north, target_id: hall}
     items: []
-    encounter: null
+    map_spot: {x: 0, y: 3, label: Gate}
     is_ending: false
   - id: hall
     title: The Dark Hall
@@ -46,7 +46,7 @@ nodes:
     hints:
       - "The note says 'borrowed'. Nobody said you could not borrow it too."
       - "Take the lantern, then go down. Stairs love people with light."
-    encounter: null
+    map_spot: {x: 0, y: 2, label: Hall}
     is_ending: false
   - id: maze_a
     title: Maze, First Fork
@@ -58,7 +58,7 @@ nodes:
       - {label: north, target_id: maze_b}
       - {label: east, target_id: maze_c}
     items: []
-    encounter: null
+    map_spot: {x: 1, y: 2, label: Fork}
     is_ending: false
   - id: maze_b
     title: Maze, Whispering Bend
@@ -74,7 +74,7 @@ nodes:
       found_line: "You shove the hedge. A gap pops open. Tech support never did."
       nothing_line: "You poke the hedge again. It has given you all it has."
     items: []
-    encounter: null
+    map_spot: {x: 1, y: 1, label: Bend}
     is_ending: false
   - id: maze_c
     title: Maze, Flickering Alley
@@ -85,7 +85,7 @@ nodes:
       - {label: west, target_id: maze_a}
       - {label: east, target_id: maze_e}
     items: []
-    encounter: null
+    map_spot: {x: 2, y: 2, label: Alley}
     is_ending: false
   - id: maze_d
     title: Maze, The Riddle Hatch
@@ -112,7 +112,7 @@ nodes:
       - "You press it. Some of them even make music."
       - "You are using one right now to talk to a hatch."
     items: []
-    encounter: null
+    map_spot: {x: 1, y: 0, label: Hatch}
     is_ending: false
   - id: maze_e
     title: Maze, The White Static
@@ -123,7 +123,7 @@ nodes:
       - {label: west, target_id: maze_c}
       - {label: static, target_id: trapped}
     items: []
-    encounter: null
+    map_spot: {x: 3, y: 2, label: Static}
     is_ending: false
   - id: cellar
     title: The Damp Cellar
@@ -134,7 +134,7 @@ nodes:
       - {label: up, target_id: hall}
       - {label: east, target_id: ossuary}
     items: []
-    encounter: null
+    map_spot: {x: 0, y: 6, label: Cellar}
     is_ending: false
   - id: ossuary
     title: The Ossuary
@@ -145,6 +145,7 @@ nodes:
       - {label: west, target_id: cellar}
       - {label: north, target_id: crypt_door}
     items: [iron_key]
+    map_spot: {x: 1, y: 6, label: Ossuary}
     encounter: skeleton
     is_ending: false
   - id: crypt_door
@@ -158,7 +159,7 @@ nodes:
         target_id: crypt
         requirement: {item: iron_key}
     items: []
-    encounter: null
+    map_spot: {x: 1, y: 5, label: Crypt Door}
     is_ending: false
   - id: crypt
     title: The SysOp's Crypt
@@ -170,6 +171,7 @@ nodes:
       - {label: south, target_id: crypt_door}
       - {label: exit, target_id: escape}
     items: []
+    map_spot: {x: 1, y: 4, label: Crypt}
     encounter: sysop_ghost
     is_ending: false
   - id: escape
@@ -180,7 +182,6 @@ nodes:
       NO CARRIER. You are free... for now.
     exits: []
     items: []
-    encounter: null
     is_ending: true
     outcome: victory
   - id: trapped
@@ -191,6 +192,5 @@ nodes:
       NO CARRIER.
     exits: []
     items: []
-    encounter: null
     is_ending: true
     outcome: defeat

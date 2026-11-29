@@ -9,6 +9,8 @@ from telnet_tales.render.theme import Role
 from telnet_tales.server import phases, screens
 from telnet_tales.server.auth import authenticate
 from telnet_tales.server.context import SessionContext
+from telnet_tales.server.game import load_or_start
+from telnet_tales.server.map_view import is_map, map_blocks
 from telnet_tales.server.play import take_turn
 from telnet_tales.server.reply import line, reply
 from telnet_tales.server.restart import is_restart, restart_game
@@ -45,13 +47,29 @@ def setting_blocks(before: TokenPayload, after: TokenPayload) -> tuple[Block, ..
 DEV_DROP_COMMAND = "/drop"  # Solo con `ctx.dev_mode` (TELNET_TALES_DEV=1): probar la caída a mano.
 
 
+async def playing_command(
+    store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
+) -> CommandResponse | None:
+    """Órdenes de la sesión que no son turnos de juego; `None` si el texto va al motor."""
+    if payload.handle and is_restart(text):
+        return await restart_game(store, ctx, payload)
+    if payload.phase != "playing":
+        return None
+    if ctx.dev_mode and text.strip().lower() == DEV_DROP_COMMAND:
+        return await take_turn(store, ctx, payload, "attack", force_drop=True)
+    if is_map(text):
+        # Solo lectura: no gasta turno ni toca el estado; el mapa sale del estado del motor.
+        state, _ = load_or_start(store, ctx, payload.handle or "")
+        return reply(ctx, payload, map_blocks(state, ctx.story, payload.locale))
+    return None
+
+
 async def dispatch(
     store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
 ) -> CommandResponse:
-    if payload.handle and is_restart(text):
-        return await restart_game(store, ctx, payload)
-    if ctx.dev_mode and payload.phase == "playing" and text.strip().lower() == DEV_DROP_COMMAND:
-        return await take_turn(store, ctx, payload, "attack", force_drop=True)
+    special = await playing_command(store, ctx, payload, text)
+    if special is not None:
+        return special
     changed = apply_setting(payload, text)
     if changed is not None:
         return reply(ctx, changed, setting_blocks(payload, changed))

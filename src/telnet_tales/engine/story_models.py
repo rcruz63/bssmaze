@@ -59,6 +59,13 @@ class Encounter(FrozenModel):
     flavor_hint: str = ""
 
 
+class MapSpot(FrozenModel):
+    # Posición de la sala en la cuadrícula del mapa (x a la derecha, y hacia abajo) y su rótulo.
+    x: int = Field(ge=0)
+    y: int = Field(ge=0)
+    label: str = Field(min_length=1, max_length=10)
+
+
 class StoryNode(FrozenModel):
     id: str = Field(min_length=1)
     title: str
@@ -71,6 +78,7 @@ class StoryNode(FrozenModel):
     outcome: Literal["victory", "defeat"] | None = None
     riddle: Riddle | None = None
     search: SearchSpot | None = None
+    map_spot: MapSpot | None = None  # Sin posición, la sala no sale en el mapa (p. ej. finales).
     hints: tuple[str, ...] = ()  # Pistas progresivas de la sala, de la más vaga a la más clara.
 
 

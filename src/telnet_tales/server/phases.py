@@ -22,7 +22,7 @@ def choose_handle(ctx: SessionContext, payload: TokenPayload, text: str) -> Comm
         # Sin cambio de estado: se devuelve el mismo token y se vuelve a preguntar.
         return reply(ctx, payload, screens.handle_retry(payload.locale, problem))
     moved = payload.model_copy(update={"handle": text.strip(), "phase": "menu"})
-    return reply(ctx, moved, screens.welcome(payload.locale))
+    return reply(ctx, moved, screens.welcome(payload.locale, ctx.new_seed()))
 
 
 async def start_game(

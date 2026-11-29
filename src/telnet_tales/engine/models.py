@@ -56,3 +56,5 @@ class GameState(FrozenModel):
     # Salidas ocultas ya reveladas (`nodo:etiqueta`); los guardados antiguos arrancan vacíos.
     revealed_exits: frozenset[str] = frozenset()
     hints_used: int = Field(default=0, ge=0)  # Pistas gastadas en esta llamada (tope en el motor).
+    # Salas ya pisadas: el mapa solo dibuja estas, así no filtra salas que el jugador no ha visto.
+    visited: frozenset[str] = frozenset()

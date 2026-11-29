@@ -1,13 +1,20 @@
-[1;92m┌──────────────────────────────┐[0m
-[1;92m│ *** THE TELNET TALES BBS *** │[0m
-[1;92m└──────────────────────────────┘[0m
+[1;92m┌─────────────────────────────────────────────────────┐[0m
+[1;92m│     .-.         *** THE TELNET TALES BBS ***        │[0m
+[1;92m│    (o o)        ===============================     │[0m
+[1;92m│    | O \        An AI-narrated door game            │[0m
+[1;92m│     \   \       Sysop: the ghost. Speed: 2400 baud. │[0m
+[1;92m│      `~~~'      Please do not feed the carrier.     │[0m
+[1;92m└─────────────────────────────────────────────────────┘[0m
+[92mSummoning the ghost of 1980s dial-up BBS doors to run AI-powered[0m
+[92minteractive fiction. Connect at 2400 baud, explore ASCII labyrinths,[0m
+[92mand pray the SysOp doesn't drop your carrier mid-combat.[0m
 Username: Password: [92mCarrier detected. Welcome to the board. Keep your arms inside the modem.[0m
 [92mType HELP at any time.[0m
 [32mEnter your handle (letters and digits, up to 16, e.g. ANA):[0m
-> [92m┌─ SysOp bulletins ──────────────────────────────────────────────────────┐[0m
-[92m│ Callers today: 0. The SysOp calls it a record. A low one.              │[0m
-[92m│ Door games are open. Mind the carrier: it drops, mostly during fights. │[0m
-[92m└────────────────────────────────────────────────────────────────────────┘[0m
+> [92m┌─ SysOp bulletins ───────────────────────────────────────────────┐[0m
+[92m│ Rule 1: be nice to the hatch. It remembers. Rule 2: see rule 1. │[0m
+[92m│ Tonight only: 2400 baud, now with 12% more patience.            │[0m
+[92m└─────────────────────────────────────────────────────────────────┘[0m
 [1;92mDoor games[0m
 [32m[1] The Haunted Maze[0m
 [32m[Q] Hang up[0m
@@ -50,6 +57,7 @@ Username: Password: [92mCarrier detected. Welcome to the board. Keep your arms 
 > [32mCommands: go <way>, look, take <item>, inventory, help, quit.[0m
 [32mIn a fight: attack (hit, fight) or flee (run). Nothing else works.[0m
 [32mPuzzles: search, hint (3 per call), answer <words> or say <words>.[0m
+[32mmap: draws the rooms you have visited. It costs no turn.[0m
 [92mSettings (they only change how the board looks):[0m
 [32m/green   green phosphor colors.[0m
 [32m/amber   amber phosphor colors.[0m
