@@ -61,8 +61,12 @@ Telnet (local only): see below. Planned: the web client against a local HTTP han
 make telnet                                   # 127.0.0.1:2323 at 2400 baud
 make telnet BAUD=9600 PORT=2400               # other speed or port
 uv run python -m telnet_tales.server.telnet --port 2323 --baud off   # no pacing
-telnet localhost 2323     # or: nc localhost 2323   (login guest / guest, dev only)
+telnet localhost 2323     # real client: hides the password (macOS: brew install telnet)
+make telnet-raw           # no Telnet negotiation, for: nc localhost 2323
 ```
+Login is guest / guest (dev only). `nc` is not a Telnet client: against the normal server it prints the
+negotiation bytes as `��` and shows the password you type. `make telnet-raw` sends no negotiation, so
+the diamonds are gone, but the password stays visible. Use `telnet` for the real-looking demo.
 It listens on 127.0.0.1 only and is never deployed. `--baud 0` or `off` turns the line-speed
 pacing off. Options: `--saves DIR`, `--max-sessions N`, `--idle SECONDS`, `--seed N`.
 Set `WEB_USER` and `WEB_PASSWORD` to change the login. Details (Spanish):

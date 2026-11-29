@@ -1,4 +1,4 @@
-.PHONY: telnet check test lint format typecheck scripts smoke-deploy
+.PHONY: telnet telnet-raw check test lint format typecheck scripts smoke-deploy
 
 check: lint typecheck test scripts
 
@@ -24,6 +24,10 @@ scripts:
 # Servidor Telnet local (tarea 8): solo 127.0.0.1; BAUD=0 desactiva el ritmo.
 telnet:
 	uv run python -m telnet_tales.server.telnet --port $(or $(PORT),2323) --baud $(or $(BAUD),2400)
+
+# Para `nc`: sin negociación Telnet (nada de rombos), pero el terminal muestra la clave.
+telnet-raw:
+	uv run python -m telnet_tales.server.telnet --raw --port $(or $(PORT),2323) --baud $(or $(BAUD),2400)
 
 # Despliegue de humo (tarea S1). La subida de index.html es manual, ver docs/despliegue-aws.md.
 smoke-deploy:

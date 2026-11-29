@@ -22,6 +22,8 @@ class LineChannel(Protocol):
         """Una línea sin fin de línea, o None si el cliente colgó o se agotó el tiempo."""
         ...
 
+    def close(self) -> None: ...
+
 
 async def ask(channel: LineChannel, prompt: str, secret: bool) -> str | None:
     await channel.write(prompt)

@@ -1,7 +1,7 @@
 """Servidor Telnet local (tarea 8, ADR 0003): transporte fino sobre la fachada de sesión.
 
 Solo escucha en 127.0.0.1: es para desarrollo y para el vídeo, nunca se despliega (ADR 0010).
-Uso: `uv run python -m telnet_tales.server.telnet --port 2323 --baud 2400`.
+Uso: `uv run python -m telnet_tales.server.telnet --port 2323 --baud 2400 [--raw]`.
 """
 
 import argparse
@@ -12,6 +12,7 @@ import sys
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 
 import telnetlib3
 
@@ -20,7 +21,8 @@ from telnet_tales.render.throttle import Sleep, parse_baud
 from telnet_tales.server.auth import AuthConfig
 from telnet_tales.server.context import SessionContext, load_default_story
 from telnet_tales.server.file_store import FileStore
-from telnet_tales.server.line_call import run_call
+from telnet_tales.server.line_call import LineChannel, run_call
+from telnet_tales.server.raw_channel import RawChannel
 from telnet_tales.server.state import StateStore
 from telnet_tales.server.telnet_channel import TelnetChannel, as_telnet_streams
 
@@ -45,23 +47,39 @@ class TelnetService:
         max_sessions: int = DEFAULT_MAX_SESSIONS,
         idle_seconds: float = DEFAULT_IDLE_SECONDS,
     ) -> None:
+        self.raw = False  # `--raw`: sin negociación Telnet, para `nc`.
         self._store, self._ctx, self._baud = store, ctx, baud
         self._max_sessions, self.idle_seconds = max_sessions, idle_seconds
         self.sleep: Sleep = asyncio.sleep  # Inyectable: los tests usan un reloj falso.
         self._active = 0
 
+    def _channel(self, reader: object, writer: object) -> LineChannel:
+        if self.raw:
+            args = (cast(asyncio.StreamReader, reader), cast(asyncio.StreamWriter, writer))
+            return RawChannel(*args, self._baud, self.idle_seconds, self.sleep)
+        telnet_reader, telnet_writer = as_telnet_streams(reader, writer)
+        return TelnetChannel(
+            telnet_reader, telnet_writer, self._baud, self.idle_seconds, self.sleep
+        )
+
     async def shell(self, reader: object, writer: object) -> None:
-        raw_reader, raw_writer = as_telnet_streams(reader, writer)
-        channel = TelnetChannel(raw_reader, raw_writer, self._baud, self.idle_seconds, self.sleep)
+        channel = self._channel(reader, writer)
         if self._active >= self._max_sessions:
             await channel.write(translate("login.busy") + "\r\n")
             return channel.close()
         self._active += 1
         try:
+            if self.raw:  # Aviso visible: sin negociación el terminal del cliente muestra la clave.
+                await channel.write(f"[{translate('login.raw_note')}]\r\n")
             await run_call(self._store, self._ctx, channel)
         finally:
             self._active -= 1
             channel.close()
+
+
+async def start_raw_server(service: TelnetService, port: int) -> asyncio.Server:
+    # Sin telnetlib3: ni un solo byte de negociación sale al cliente (`nc`).
+    return await asyncio.start_server(service.shell, host=LOOPBACK, port=port)
 
 
 async def start_server(service: TelnetService, port: int) -> telnetlib3.Server:
@@ -94,13 +112,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-sessions", type=int, default=DEFAULT_MAX_SESSIONS)
     parser.add_argument("--idle", type=float, default=DEFAULT_IDLE_SECONDS)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--raw", action="store_true", help="no Telnet negotiation (for nc)")
     return parser.parse_args(argv)
 
 
 async def serve(args: argparse.Namespace) -> None:
     ctx = build_context(os.environ, args.seed)
     service = TelnetService(FileStore(args.saves), ctx, args.baud, args.max_sessions, args.idle)
-    server = await start_server(service, args.port)
+    service.raw = args.raw
+    start = start_raw_server if args.raw else start_server
+    server = await start(service, args.port)
+    if args.raw:
+        sys.stderr.write("[dev] raw mode: no Telnet negotiation; the client echoes the password.\n")
     sys.stderr.write(
         f"[dev] telnet on {LOOPBACK}:{args.port} at {args.baud} baud (0 = off). "
         "Local only. Default login guest / guest unless WEB_USER and WEB_PASSWORD are set.\n"

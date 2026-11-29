@@ -12,7 +12,7 @@ from telnet_tales.render.throttle import bytes_per_second
 from telnet_tales.server.auth import AuthConfig
 from telnet_tales.server.context import SessionContext, load_default_story
 from telnet_tales.server.memory_store import MemoryStore
-from telnet_tales.server.telnet import LOOPBACK, TelnetService, start_server
+from telnet_tales.server.telnet import LOOPBACK, TelnetService, start_raw_server, start_server
 
 ANSI = re.compile(rb"\x1b\[[0-9;]*m")
 AUTH = AuthConfig(user="sysop", password="hunter22", secret="k" * 32)
@@ -39,6 +39,18 @@ async def running(service: TelnetService) -> AsyncIterator[int]:
     assert server.sockets is not None
     host, port = server.sockets[0].getsockname()[:2]
     assert host == LOOPBACK
+    try:
+        yield int(port)
+    finally:
+        server.close()
+        await server.wait_closed()
+
+
+@asynccontextmanager
+async def running_raw(service: TelnetService) -> AsyncIterator[int]:
+    server = await start_raw_server(service, 0)
+    assert server.sockets is not None
+    port = server.sockets[0].getsockname()[1]
     try:
         yield int(port)
     finally:
@@ -127,3 +139,30 @@ async def test_banner_is_paced_at_the_given_baud(baud: int) -> None:
         banner = await read_until(reader, b"Username: ")
         writer.close()
     assert sum(delays) == pytest.approx(len(banner) / bytes_per_second(baud), rel=0.05)
+
+
+def make_raw_service() -> TelnetService:
+    service = TelnetService(MemoryStore(), CTX, 0)
+    service.raw = True
+    service.sleep = no_sleep
+    return service
+
+
+@sync
+async def test_raw_mode_sends_no_iac_byte_and_plays_a_call() -> None:
+    async with running_raw(make_raw_service()) as port:
+        reader, writer = await asyncio.open_connection(LOOPBACK, port)
+        seen = await read_until(reader, b"Username: ")
+        for line, marker in [
+            (b"sysop\n", b"Password: "),
+            (b"hunter22\n", b"e.g. ANA):"),
+            (b"ana\n", b"Your choice:"),
+            (b"1\n", b"Exits: north"),
+        ]:
+            writer.write(line)
+            seen += await read_until(reader, marker)
+        writer.write(b"quit\n")
+        seen += await asyncio.wait_for(reader.read(), 5)
+        writer.close()
+    assert b"\xff" not in seen and b"raw mode: your terminal echoes" in seen
+    assert b"NO CARRIER" in ANSI.sub(b"", seen)
