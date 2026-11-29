@@ -1,6 +1,6 @@
 """Un turno de juego: interpretar, validar con el motor, guardar y narrar (R8.2, R5)."""
 
-from telnet_tales.engine.actions import ActionResult, GameEvent
+from telnet_tales.engine.actions import ActionResult
 from telnet_tales.engine.models import GameState
 from telnet_tales.engine.rules import apply_action
 from telnet_tales.narrator.context import build_context
@@ -8,6 +8,7 @@ from telnet_tales.render.i18n import Locale
 from telnet_tales.render.pipeline import Block, Text
 from telnet_tales.render.theme import Role
 from telnet_tales.server import screens
+from telnet_tales.server.combat_view import combat_blocks, is_round
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.game import describe, load_or_start, status_line
 from telnet_tales.server.reply import hang_up, line, reply
@@ -17,12 +18,6 @@ from telnet_tales.server.state import StateStore
 from telnet_tales.server.token import TokenPayload
 
 BLANK = Text(role=Role.BODY, text="")  # Separa la narración de la línea de estado.
-
-
-def entered_encounter(state: GameState, ctx: SessionContext, events: tuple[GameEvent, ...]) -> bool:
-    # El combate llega con la tarea 10 (puerta G2): por ahora solo se avisa y se sigue.
-    moved = any(event.kind == "moved" for event in events)
-    return moved and ctx.story.nodes[state.node_id].encounter is not None
 
 
 SHORT_RESULTS = frozenset({"took", "inventory"})  # Solo cuentan su resultado; la sala no se repite.
@@ -48,13 +43,13 @@ async def outcome_blocks(
         return screens.help_screen(locale)
     if "quit" in kinds:
         return ()  # Colgar solo muestra NO CARRIER: repetir la sala sería ruido.
+    if is_round(result.events):
+        return combat_blocks(result.events, locale)  # La sala no se repite entre rondas.
     if kinds & SHORT_RESULTS:
         return (short_result(result, locale),)
     narration = await ctx.narrator.narrate(build_context(state, ctx.story, result.events))
     blocks = describe(state, ctx, narration)
-    if entered_encounter(state, ctx, result.events):
-        return (*blocks, line("combat.placeholder", locale, Role.DANGER))
-    return blocks
+    return (*blocks, *combat_blocks(result.events, locale))
 
 
 def closing_blocks(

@@ -102,12 +102,27 @@ def test_bare_exit_word_and_unknown_text_are_handled() -> None:
     assert "HP 20/20" in plain(injection.output)  # Nada cambia el estado: es texto ordinario.
 
 
-def test_encounter_shows_the_placeholder_and_play_continues() -> None:
+def test_entering_an_encounter_starts_combat_and_blocks_the_way() -> None:
     driver = Driver()
     driver.enter_game()
     driver.run(WIN_SCRIPT[:3])
-    assert "Combat is not wired yet" in plain(driver.say("go east").output)
+    entered = plain(driver.say("go east").output)
+    assert "Rattling Skeleton blocks the way" in entered and "The Ossuary" in entered
+    assert "Not now!" in plain(driver.say("go north").output)
+    assert "Not now!" in plain(driver.say("take iron key").output)
+    round_text = plain(driver.say("attack").output)
+    assert "Rattling Skeleton" in round_text and "Exits:" not in round_text  # Sin sala repetida.
+    driver.finish_fight()
     assert "You see: iron key" in plain(driver.say("look").output)
+
+
+def test_flee_returns_to_the_cellar_or_the_fight_goes_on() -> None:
+    driver = Driver()
+    driver.enter_game()
+    driver.run(WIN_SCRIPT[:4])
+    texts = [plain(driver.say("flee").output) for _ in range(12)]
+    assert any("break away" in text for text in texts)
+    assert "The Damp Cellar" in plain(driver.say("look").output)
 
 
 def test_winning_path_ends_the_call_and_clears_the_save() -> None:
@@ -123,7 +138,7 @@ def test_winning_path_ends_the_call_and_clears_the_save() -> None:
         and "NO CARRIER" in plain(last.output)
         and "escape" in plain(last.output).lower()
     )
-    assert any("Combat is not wired yet" in plain(r.output) for r in responses)
+    assert any("blocks the way" in plain(r.output) for r in responses)
     assert driver.store.load("ana") is None
 
 

@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Combat (task 10)
+**What happened:** `engine/combat.py` resolves rounds with the seeded dice only: attack (d20 + brawn against the enemy defense, fixed damage), flee (d20 + luck >= 12), enemy strike after the player. Encounters start when a node with an unbeaten enemy is entered; move, take and use are refused in a fight; winning sets a `defeated:` flag, losing moves the player to the defeat ending. `GameState` gained a `combat` field (old saves still load). Hypothesis: P4 bounds, same seed same log, bounded rounds, a won fight never leaves the player dead. One unrelated counterexample appeared in the width test (P9): `'00\U00011d95'` at width 2, a zero-width mark that `unicodedata.combining()` does not flag, so the test's own length heuristic failed, not `visible_width`. The test now uses the Mn/Me categories and pins the case. Simulating 2000 seeds with plain `attack`: the skeleton never wins, the ghost wins about 13%, so about 87% of full runs win.
+**Why it matters:** the game now has stakes, and the carrier drop (task 12) has a pure round function to hook into.
+**What we learned:** the defeat ending reuses the story node `trapped` ("Lost in the Static"); a combat-specific defeat text is a story change, so it waits for gate G3.
+
 ### 2026-11-29 - [crew] Gate G2 lifted for Task 10 (combat)
 **What happened:** the user played the local Telnet server ("Lo probé, va bien") and said "Adelante con la Tarea 10, combate". G2 is lifted for combat only. G3, G4 and G5 stay closed.
 **Why it matters:** combat balance is the user's call; every number sits in one place so it can be tuned.

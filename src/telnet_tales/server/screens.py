@@ -50,4 +50,9 @@ HELP_SETTING_KEYS = tuple(f"help.{name}" for name in HELP_SETTING_NAMES)
 
 def help_screen(locale: Locale) -> tuple[Block, ...]:
     settings = tuple(line(key, locale) for key in HELP_SETTING_KEYS)
-    return (line("help.text", locale), line("help.settings_title", locale, Role.SYSTEM), *settings)
+    return (
+        line("help.text", locale),
+        line("help.combat", locale),
+        line("help.settings_title", locale, Role.SYSTEM),
+        *settings,
+    )

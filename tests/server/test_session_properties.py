@@ -22,6 +22,8 @@ WORDS = [
     "i",
     "help",
     "hit",
+    "attack",
+    "flee",
     "/amber",
 ]
 commands = st.lists(

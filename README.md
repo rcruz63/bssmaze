@@ -77,8 +77,10 @@ It runs the session facade in-process: no network, no sockets, offline narrator.
 tool, not the product transport (real Telnet is task 8). Try `look`, `go north`, `take lantern`,
 `inventory`, `help`, `quit`, plus `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`, and
 `/restart` (wipes your save, new game, same handle). Saves are one JSON per handle in
-`<tmp>/telnet_tales` (or `--saves DIR`); finishing the game (an ending) clears the save. Combat is not
-wired yet. Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
+`<tmp>/telnet_tales` (or `--saves DIR`); finishing the game (an ending) clears the save. Combat works: reach the
+Ossuary (`go north`, `take lantern`, `go down`, `go east`) and use `attack` or `flee`. The
+rules are dice only; numbers live in `engine/combat_tuning.py` and the story encounters.
+Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
 
 ## Demo and LLM
 LLM chain: Amazon Bedrock first, Gemini as fallback, then a deterministic offline
