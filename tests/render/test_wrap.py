@@ -58,12 +58,15 @@ text_strategy = st.text(max_size=400)
 
 
 def has_marks(line: str) -> bool:
-    return any(unicodedata.combining(char) for char in line)
+    # Las marcas de ancho cero son las categorías Mn/Me (igual que `render/wrap.py`); `combining()`
+    # no ve las de clase 0, como la virama U+11D95.
+    return any(unicodedata.category(char) in ("Mn", "Me") for char in line)
 
 
 @settings(max_examples=100, deadline=None)
 @given(text_strategy, st.integers(min_value=2, max_value=80))
 @example("00\u094d", 2)  # contraejemplo: marca combinante, fallo del propio test
+@example("00\U00011d95", 2)  # contraejemplo: marca Mn con clase combinante 0
 @example("00\xad", 2)  # contraejemplo de hypothesis: el guion blando (U+00AD)
 @example("漢" * 100, 3)
 @example("\x1b[31m" + "z" * 200, 80)
