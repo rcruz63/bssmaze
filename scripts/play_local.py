@@ -67,8 +67,14 @@ async def play(store: StateStore, ctx: SessionContext) -> None:
 def build_context(seed: int | None) -> SessionContext:
     environ = {**DEV_DEFAULTS, "AUTH_SECRET": secrets.token_hex(16), **os.environ}
     new_seed = (lambda: seed) if seed is not None else (lambda: secrets.randbits(32))
+    dev_mode = environ.get("TELNET_TALES_DEV") == "1"  # `/drop` fuerza la caída de portadora.
+    if dev_mode:
+        sys.stderr.write("[dev] TELNET_TALES_DEV=1: the /drop command forces a carrier drop.\n")
     return SessionContext(
-        story=load_default_story(), auth=AuthConfig.from_env(environ), new_seed=new_seed
+        story=load_default_story(),
+        auth=AuthConfig.from_env(environ),
+        new_seed=new_seed,
+        dev_mode=dev_mode,
     )
 
 

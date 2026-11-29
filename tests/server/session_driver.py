@@ -34,6 +34,7 @@ class Driver:
             now=lambda: float(next(self.clock)),
             new_seed=lambda: 7,
             call_limit=call_limit,
+            drop_chance=None,  # Las pruebas fuerzan la caída a mano.
         )
 
     def send(self, request: CommandRequest) -> CommandResponse:

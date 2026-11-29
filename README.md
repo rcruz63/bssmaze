@@ -72,6 +72,14 @@ pacing off. Options: `--saves DIR`, `--max-sessions N`, `--idle SECONDS`, `--see
 Set `WEB_USER` and `WEB_PASSWORD` to change the login. Details (Spanish):
 [`docs/telnet-local.es.md`](docs/telnet-local.es.md).
 
+## Carrier drop (signature feature)
+In a fight, the engine draws the drop at the start of each round (`DROP_CHANCE = 0.08` in
+`engine/combat_tuning.py`). On a drop the game is saved, you see `+++ATH0` and `NO CARRIER`, and the
+line closes. Dial in again with the same handle: the same fight resumes, same round, same dice.
+To feel it fast: `TELNET_TALES_DEV=1 uv run python scripts/play_local.py --seed 7`, walk to the fight
+(`go north`, `take lantern`, `go down`, `go east`, `go north`), then type `/drop`. The command exists
+only with that env var (also works with `TELNET_TALES_DEV=1 make telnet`); it is never set in production.
+
 ## Play locally (first playable turn)
 ```bash
 uv run python scripts/play_local.py          # login: guest / guest (local dev only)

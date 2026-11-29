@@ -79,6 +79,12 @@ Se usa en tests, sin clave de API y como respaldo de la demo.
    `carrier_dropped` y el cliente se desconecta).
 3. Al reconectar con el mismo handle, se carga el guardado y se retoma la misma ronda.
 4. La decisión usa la RNG del motor, por lo que los tests pueden forzarla.
+5. La decisión (`engine/carrier.py`) depende solo de la semilla y del contador de tiradas, y gasta
+   exactamente una tirada. La ronda que corta la caída no se juega: al volver, el jugador repite
+   la orden y el motor sigue con los mismos dados, sin poder "repetir la tirada" para esquivar
+   un mal resultado. La probabilidad vive en `engine/combat_tuning.py` (`DROP_CHANCE`).
+6. Para sentirla: `TELNET_TALES_DEV=1` activa `/drop` (fuerza la caída en combate). Sin esa variable
+   la orden no existe; el despliegue nunca la pone.
 Motivo: da identidad al juego y demuestra que el estado vive en el motor, no en la conexión.
 
 ## 9. Sabor BBS

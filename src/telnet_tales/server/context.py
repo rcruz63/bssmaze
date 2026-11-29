@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from telnet_tales.engine.combat_tuning import DROP_CHANCE
 from telnet_tales.engine.story_models import Story
 from telnet_tales.narrator.offline import OfflineNarrator
 from telnet_tales.narrator.provider import NarratorProvider
@@ -31,6 +32,11 @@ class SessionContext:
     now: Callable[[], float] = time.time
     new_seed: Callable[[], int] = random_seed
     call_limit: int = DEFAULT_CALL_LIMIT
+    # `None` apaga la caída. `force_drop` y `dev_mode` solo los pone el arranque local o una prueba;
+    # ningún comando público del jugador los activa (sería hacer trampa con la función estrella).
+    drop_chance: float | None = DROP_CHANCE
+    force_drop: bool = False
+    dev_mode: bool = False
 
 
 def load_default_story() -> Story:

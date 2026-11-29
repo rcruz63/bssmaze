@@ -42,11 +42,16 @@ def setting_blocks(before: TokenPayload, after: TokenPayload) -> tuple[Block, ..
     )  # Avisa: la historia no se traduce.
 
 
+DEV_DROP_COMMAND = "/drop"  # Solo con `ctx.dev_mode` (TELNET_TALES_DEV=1): probar la caída a mano.
+
+
 async def dispatch(
     store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
 ) -> CommandResponse:
     if payload.handle and is_restart(text):
         return await restart_game(store, ctx, payload)
+    if ctx.dev_mode and payload.phase == "playing" and text.strip().lower() == DEV_DROP_COMMAND:
+        return await take_turn(store, ctx, payload, "attack", force_drop=True)
     changed = apply_setting(payload, text)
     if changed is not None:
         return reply(ctx, changed, setting_blocks(payload, changed))

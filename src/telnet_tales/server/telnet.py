@@ -33,6 +33,7 @@ DEFAULT_IDLE_SECONDS = 120.0
 # `nc` no negocia: sin tope, telnetlib3 espera 4 s antes de mostrar el banner.
 CONNECT_WAIT_SECONDS = 0.3
 # Credenciales por defecto SOLO para desarrollo local; se avisa por stderr al arrancar.
+DEV_MODE_VARIABLE = "TELNET_TALES_DEV"  # =1 habilita `/drop` para sentir la caída de portadora.
 DEV_DEFAULTS = {"WEB_USER": "guest", "WEB_PASSWORD": "guest"}
 
 
@@ -99,8 +100,12 @@ async def start_server(service: TelnetService, port: int) -> telnetlib3.Server:
 def build_context(environ: Mapping[str, str], seed: int | None) -> SessionContext:
     values = {**DEV_DEFAULTS, "AUTH_SECRET": secrets.token_hex(16), **environ}
     new_seed = (lambda: seed) if seed is not None else (lambda: secrets.randbits(32))
+    dev_mode = values.get(DEV_MODE_VARIABLE) == "1"  # Solo el arranque local lo enciende.
     return SessionContext(
-        story=load_default_story(), auth=AuthConfig.from_env(values), new_seed=new_seed
+        story=load_default_story(),
+        auth=AuthConfig.from_env(values),
+        new_seed=new_seed,
+        dev_mode=dev_mode,
     )
 
 
@@ -122,6 +127,8 @@ async def serve(args: argparse.Namespace) -> None:
     service.raw = args.raw
     start = start_raw_server if args.raw else start_server
     server = await start(service, args.port)
+    if ctx.dev_mode:
+        sys.stderr.write("[dev] TELNET_TALES_DEV=1: the /drop command forces a carrier drop.\n")
     if args.raw:
         sys.stderr.write("[dev] raw mode: no Telnet negotiation; the client echoes the password.\n")
     sys.stderr.write(

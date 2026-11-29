@@ -3,6 +3,7 @@
 from telnet_tales.render.i18n import Locale
 from telnet_tales.render.theme import Role
 from telnet_tales.server import screens
+from telnet_tales.server.carrier_drop import restored_blocks
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.game import describe, load_or_start, narrate_state
 from telnet_tales.server.handle_rules import HELP_WORDS, handle_problem
@@ -33,7 +34,11 @@ async def start_game(
     intro = line(key, locale, Role.SYSTEM, handle=handle)
     scene = describe(state, ctx, await narrate_state(state, ctx))
     hint = line("game.hint", locale, Role.SYSTEM)
-    return reply(ctx, payload.model_copy(update={"phase": "playing"}), (intro, hint, *scene))
+    return reply(
+        ctx,
+        payload.model_copy(update={"phase": "playing"}),
+        (intro, hint, *scene, *restored_blocks(state, ctx, locale)),
+    )
 
 
 async def choose_door(

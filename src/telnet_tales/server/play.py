@@ -8,6 +8,7 @@ from telnet_tales.render.i18n import Locale
 from telnet_tales.render.pipeline import Block, Text
 from telnet_tales.render.theme import Role
 from telnet_tales.server import screens
+from telnet_tales.server.carrier_drop import drop_response, is_drop
 from telnet_tales.server.combat_view import combat_blocks, is_round
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.game import describe, load_or_start, status_line
@@ -70,14 +71,21 @@ def closing_blocks(
 
 
 async def take_turn(
-    store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
+    store: StateStore,
+    ctx: SessionContext,
+    payload: TokenPayload,
+    text: str,
+    force_drop: bool = False,
 ) -> CommandResponse:
     handle = payload.handle or ""
     state, _ = load_or_start(store, ctx, handle)
     action = await ctx.narrator.interpret(text, build_context(state, ctx.story))
-    state, result = apply_action(state, action, ctx.story)
+    forced = force_drop or ctx.force_drop
+    state, result = apply_action(state, action, ctx.story, ctx.drop_chance, forced)
     if result.ok:
-        store.save(handle, SaveGame(state=state))
+        store.save(handle, SaveGame(state=state))  # También en una caída: la ronda queda intacta.
+    if is_drop(result):
+        return drop_response(ctx, payload)
     used = payload.turns_used + 1
     quit_now = result.ok and action.action_type == "quit"
     tail, over = closing_blocks(state, ctx, payload.locale, quit_now, used)
