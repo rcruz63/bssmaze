@@ -97,7 +97,7 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
   - Verify: `make check`
 
 - [ ] 12. Carrier drop
-  - [ ] 12.1 `engine/carrier.py`: drop decision from engine RNG (R9.1, R9.4)
+  - [x] 12.1 `engine/carrier.py`: drop decision from engine RNG (R9.1, R9.4)
   - [ ] 12.2 Server: save, in-fiction messages, close; resume on reconnect (R9.2, R9.3) - P12
   - [ ] DEVLOG entry added
   - Verify: `make check`; forced-drop integration test

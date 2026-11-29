@@ -70,8 +70,7 @@ def _enemy_attack(state: GameState, enemy: Encounter) -> Outcome:
 
 def _after_player_acts(state: GameState, story: Story, enemy: Encounter) -> Outcome:
     """El enemigo responde; si el jugador cae a 0 se lleva a la derrota (R3.3)."""
-    # Gancho de la caída de portadora (tarea 12): aquí, al inicio de cada ronda y antes de
-    # tirar, el motor decidirá con su RNG si cae la línea. Esta función sigue siendo pura.
+    # La caída de portadora se decide antes de la ronda, en `rules.apply_action` (carrier.py).
     state, events = _enemy_attack(state, enemy)
     if state.player.hit_points > 0:
         combat = state.combat

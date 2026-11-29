@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from telnet_tales.engine import combat
+from telnet_tales.engine import carrier, combat
 from telnet_tales.engine.actions import (
     ActionResult,
     GameEvent,
@@ -114,8 +114,31 @@ HANDLERS: dict[str, Handler] = {
 BLOCKED_IN_COMBAT = frozenset({"move", "take", "use"})  # En plena pelea solo se ataca o se huye.
 
 
+ROUND_ACTIONS = frozenset({"attack", "flee"})  # Cada una abre una ronda de combate.
+
+
+def _drop_if_due(
+    state: GameState, action: ProposedAction, drop_chance: float | None, force_drop: bool
+) -> tuple[GameState, ActionResult | None]:
+    """Al inicio de la ronda decide la caída; si cae, la ronda NO se juega (R9.1, R9.4)."""
+    combat_state = state.combat
+    if combat_state is None or action.action_type not in ROUND_ACTIONS:
+        return state, None
+    if drop_chance is None and not force_drop:
+        return state, None  # Caída desactivada: no se gasta ninguna tirada.
+    dropped, state = carrier.decide_drop(state, drop_chance or 0.0, force_drop)
+    if not dropped:
+        return state, None
+    event = GameEvent(kind="carrier_dropped", detail=str(combat_state.round))
+    return state, ActionResult(ok=True, events=(event,))
+
+
 def apply_action(
-    state: GameState, action: ProposedAction, story: Story
+    state: GameState,
+    action: ProposedAction,
+    story: Story,
+    drop_chance: float | None = None,
+    force_drop: bool = False,
 ) -> tuple[GameState, ActionResult]:
     """Valida y aplica una acción; si se rechaza, el estado devuelto es el mismo (P3)."""
     if story.nodes[state.node_id].is_ending:
@@ -124,4 +147,7 @@ def apply_action(
         return state, reject(RejectionReason.IN_COMBAT, "Not now! Something wants you dead.")
     if action.action_type in NEEDS_TARGET and not action.target:
         return state, reject(RejectionReason.MISSING_TARGET, "Do that to what?")
+    state, dropped = _drop_if_due(state, action, drop_chance, force_drop)
+    if dropped is not None:
+        return state, dropped
     return HANDLERS.get(action.action_type, _unavailable)(state, action, story)
