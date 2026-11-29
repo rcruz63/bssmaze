@@ -19,6 +19,15 @@ dev = [
     "mypy>=1.10",
     "types-pyyaml",
 ]
+llm = [
+    "boto3>=1.44.13",
+    "google-genai>=3.6.1",
+]
+
+# `llm` queda fuera del zip de Lambda (boto3 ya viene en su runtime; el SDK de Gemini pesa mucho);
+# `uv sync` lo instala por defecto para pruebas locales, `list_models` y el smoke test.
+[tool.uv]
+default-groups = ["dev", "llm"]
 
 [build-system]
 requires = ["hatchling"]
@@ -56,3 +65,7 @@ files = ["src", "tests", "scripts"]
 mypy_path = ["src", "scripts"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
