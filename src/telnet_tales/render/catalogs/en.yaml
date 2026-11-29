@@ -35,3 +35,4 @@ game.victory: "You escape the maze with the Iron Key. The SysOp sighs. Well play
 game.defeat: "The maze keeps you. The SysOp saves a place for you."
 combat.placeholder: "Something stirs here. (Combat is not wired yet: you slip past.)"
 status.line: "HP {hit_points}/{max_hit_points} | Call time left: {turns_left} turns"
+restart.done: "The SysOp wipes the slate. A fresh call begins, {handle}."

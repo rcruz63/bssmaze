@@ -10,6 +10,7 @@ from telnet_tales.server.auth import authenticate
 from telnet_tales.server.context import SessionContext
 from telnet_tales.server.play import take_turn
 from telnet_tales.server.reply import line, reply
+from telnet_tales.server.restart import is_restart, restart_game
 from telnet_tales.server.schema import CommandRequest, CommandResponse
 from telnet_tales.server.settings import apply_setting
 from telnet_tales.server.state import StateStore
@@ -33,6 +34,8 @@ def handle_login(
 async def dispatch(
     store: StateStore, ctx: SessionContext, payload: TokenPayload, text: str
 ) -> CommandResponse:
+    if payload.handle and is_restart(text):
+        return await restart_game(store, ctx, payload)
     changed = apply_setting(payload, text)
     if changed is not None:
         return reply(ctx, changed, (line("settings.changed", changed.locale, Role.SYSTEM),))

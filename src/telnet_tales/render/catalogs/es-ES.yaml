@@ -35,3 +35,4 @@ game.victory: "Sales del laberinto con la Llave de Hierro. El SysOp suspira. Bie
 game.defeat: "El laberinto te retiene. El SysOp te guarda un sitio."
 combat.placeholder: "Algo se mueve aquí. (El combate aún no está conectado: pasas de largo.)"
 status.line: "PV {hit_points}/{max_hit_points} | Tiempo de llamada: {turns_left} turnos"
+restart.done: "El SysOp borra la pizarra. Empieza una llamada nueva, {handle}."
