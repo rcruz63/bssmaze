@@ -116,8 +116,9 @@ from `BEDROCK_MODEL_ID` and `GEMINI_MODEL`; list the ids your account or key can
 `uv run python -m telnet_tales.narrator.list_models`. The documented default is
 `BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0` (works without forms); Claude Haiku 4.5 is
 optional once the Anthropic use-case form is submitted in the Bedrock console.
-The public demo is the web terminal only, behind a login (credentials in the Devpost
-testing instructions). It runs serverless on AWS: S3 + CloudFront, API Gateway HTTP API,
+The public demo is the web terminal only, behind a login. Demo URL:
+https://d12yfjxeuwko19.cloudfront.net (credentials are provided to the judges in the
+Devpost testing instructions). It runs serverless on AWS: S3 + CloudFront, API Gateway HTTP API,
 Lambda and DynamoDB, described by one SAM template (ADR 0010). Kiro is an AWS product
 and we have AWS credits; the hackathon gives no bonus for AWS. Real Telnet runs locally
 and in the video, not in the cloud. Saves live in DynamoDB with a TTL, so a carrier-drop

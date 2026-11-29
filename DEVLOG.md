@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Public demo stack deployed (tasks 14.5, 14.10)
+**What happened:** a new template `infra/demo/template.yaml` created the stack `telnet-tales-demo` in us-east-1 on the first try. It has one Lambda (reserved concurrency 5), an API with throttling (burst 10, 5 per second), one DynamoDB table, a private bucket behind CloudFront with security headers, and three alarms that send email. Live checks through CloudFront: login works, Nova Lite adds narration to turns (the daily counter read 5), GET and oversized bodies and missing tokens are refused, a wrong password locks the caller out (2 s at first, 15 min at most). The agent cannot copy files to S3, so uploading `static/` is a step for the user, written in `docs/despliegue-aws.md`.
+**Why it matters:** the judges get a public URL, and the spend is capped in layers.
+**What we learned:** `AWS_REGION` is reserved in Lambda and cannot be set; the repo size checker also applies to YAML, so the template uses compact style.
+
 ### 2026-11-29 - [crew] LLM chain proven inside the Lambda handler (task 14.2 addendum)
 **What happened:** the P2 report noted that nobody built the LLM chain from the environment outside tests. The handler already did it through one factory (`build_runtime`: `LLM_PROVIDER`, `LLM_DISABLED`, `BEDROCK_MODEL_ID`, caps, and the DynamoDB daily counter); `make web` uses the same factory and stays offline unless the variable says otherwise. A Kiro Crew worker added tests with a fake Bedrock model: it is used and counted in the daily budget; an error falls back to offline and the game goes on; `LLM_DISABLED=1`, an empty or `offline` provider, and a daily cap of 0 make zero calls; a cap of 2 allows exactly 2; the session cap is read from the environment. No hypothesis failure.
 **Why it matters:** the wallet protection is now tested on the path the deployed demo uses, not only in the narrator unit tests.

@@ -56,6 +56,68 @@ sam delete --stack-name telnet-tales-smoke --profile casa --region us-east-1
 ```
 Pendiente del usuario: la alerta de AWS Budgets necesita su correo.
 
+## Demo pública (pila `telnet-tales-demo`)
+Hecho el 29 nov. Región `us-east-1`, perfil `casa`, plantilla `infra/demo/template.yaml`
+(ADR 0011). Estado: `CREATE_COMPLETE`. El presupuesto mensual `telnet-tales-monthly`
+(10 USD, avisa por correo) ya existía: no se creó otro.
+
+- CloudFront: https://d12yfjxeuwko19.cloudfront.net
+- API: https://yoozabqkl2.execute-api.us-east-1.amazonaws.com
+- Tabla: `telnet-tales-demo-Table-4V2C8CFYS5XX`
+- Bucket: `telnet-tales-demo-sitebucket-vc6cu45dcwex`
+- Lambda: `telnet-tales-demo-handler` (concurrencia reservada 5; el pool libre queda en 995)
+
+Alarmas (SNS por correo a rpublico@gmail.com): invocaciones > 2000 por hora, errores de
+Lambda > 20 en 5 min, 5xx de la API > 20 en 5 min. **Pendiente del usuario:** abrir el
+correo "AWS Notification - Subscription Confirmation" y pulsar *Confirm subscription*;
+sin eso las alarmas no avisan.
+
+### Subir la página (acción del usuario)
+El agente tiene bloqueada la copia a S3. Desde la raíz del repo:
+```bash
+B=telnet-tales-demo-sitebucket-vc6cu45dcwex
+aws s3 sync static/ s3://$B/ --exclude "*.js" --exclude "*.css" --profile casa --region us-east-1
+aws s3 sync static/ s3://$B/ --exclude "*" --include "*.js" --content-type text/javascript --profile casa --region us-east-1
+aws s3 sync static/ s3://$B/ --exclude "*" --include "*.css" --content-type text/css --profile casa --region us-east-1
+```
+Comprueba que `index.html` queda como `text/html` y que `vendor/` se sube también.
+
+### Redesplegar
+```bash
+export SAM_CLI_TELEMETRY=0
+make package
+cd infra/demo
+P=$(python3 -c "import json;print(' '.join(f'{k}={v}' for k,v in json.load(open('params.local.json')).items()))")
+sam deploy -t template.yaml --stack-name telnet-tales-demo --region us-east-1 --profile casa \
+  --capabilities CAPABILITY_IAM --no-confirm-changeset --resolve-s3 \
+  --parameter-overrides $P --tags project=telnet-tales
+```
+`params.local.json` está ignorado por git (`infra/demo/*.local.*`).
+
+### Cambiar la contraseña
+Genera valores nuevos con `secrets.token_urlsafe`, actualiza `params.local.json` y
+`~/.telnet_tales/demo-credentials.txt` (modo 600) y redespliega. Cambiar `AuthSecret`
+invalida los tokens abiertos.
+
+### Apagar el LLM en una emergencia (sin tocar código)
+`update-function-configuration` reemplaza **todas** las variables, así que se cambia solo
+`LLM_DISABLED` a `1` partiendo de las actuales (el script no imprime secretos):
+```bash
+aws lambda get-function-configuration --function-name telnet-tales-demo-handler \
+  --profile casa --region us-east-1 --query Environment --output json > /tmp/env.json
+python3 -c "import json;d=json.load(open('/tmp/env.json'));d['Variables']['LLM_DISABLED']='1';json.dump(d,open('/tmp/env.json','w'))"
+aws lambda update-function-configuration --function-name telnet-tales-demo-handler \
+  --profile casa --region us-east-1 --environment file:///tmp/env.json
+rm /tmp/env.json
+```
+Para volver a encenderlo, repite con `'0'`.
+
+### Borrar todo (solo lo ejecuta el usuario)
+```bash
+aws s3 rm s3://telnet-tales-demo-sitebucket-vc6cu45dcwex --recursive --profile casa --region us-east-1
+sam delete --stack-name telnet-tales-demo --profile casa --region us-east-1
+```
+
 ## Respaldo
 Si el despliegue serverless no funciona el dom 29 nov, se usa una instancia Lightsail con el
 mismo código (ADR 0010). Para borrar todo: `sam delete`.
