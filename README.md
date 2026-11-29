@@ -64,7 +64,9 @@ uv run python scripts/play_local.py --seed 7 --saves ./my-saves
 ```
 It runs the session facade in-process: no network, no sockets, offline narrator. It is a dev
 tool, not the product transport (real Telnet is task 8). Try `look`, `go north`, `take lantern`,
-`inventory`, `help`, `quit`, plus `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`. Combat is not
+`inventory`, `help`, `quit`, plus `/amber`, `/green`, `/es`, `/en`, `/ascii`, `/utf8`, and
+`/restart` (wipes your save, new game, same handle). Saves are one JSON per handle in
+`<tmp>/telnet_tales` (or `--saves DIR`); finishing the game (an ending) clears the save. Combat is not
 wired yet. Details (Spanish): [`docs/jugar-local.es.md`](docs/jugar-local.es.md).
 
 ## Demo and LLM

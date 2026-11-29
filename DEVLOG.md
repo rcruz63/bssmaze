@@ -71,6 +71,14 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Playtest fixes and gate G1 lifted for tasks 8-9
+**What happened:** the user played `scripts/play_local.py` and asked for three fixes: `/restart`
+(wipes the save, new game on the same handle), a `help` that lists the `/` settings, and no
+room reprint after `take` and `inventory`. Then the user said "Adelante con la Tarea 8 y la 9":
+gate G1 is lifted for tasks 8 and 9 only. G2 to G5 stay closed. A Kiro Crew worker did it.
+**Why it matters:** the golden transcript changed twice on purpose (help lines, shorter turns).
+**What we learned:** a catalog text over 78 columns fails `test_every_text_fits_80_columns`; long help lines are split in two keys.
+
 ### 2026-11-29 - [crew] Hypothesis counterexample: CP437 text wider than 80 (P9)
 **What happened:** the user re-ran `make check` and one test failed, although my first report said green: the property test is random and had not hit the case. Shrunk example: a box holding 76 zeros plus a combining accent, in CP437. The accent counts as 0 columns, but CP437 has no such character and writes `?` (1 column), so the line grew to 81. The rule broken was P9 (every line at most 80 columns). Fix: text is now converted to the final charset before it is wrapped and measured (`representable` in `render/boxes.py`). The example is pinned with `@example`, and the render and session properties passed 3000 examples each over all charsets and both themes.
 **Why it matters:** 80 columns is a hard rule, and a green run is not proof for a random test.
