@@ -148,3 +148,11 @@ Decision point: if the serverless smoke deploy (S1) still fails today, switch to
 
 ## Buffer - Wed 2 to Fri 4 Dec
 Bugs, video re-take, publishing posts, submit by Thu 3 Dec to leave margin.
+
+## Post-MVP backlog
+Ideas and small leftovers. None of this is started; do not pick it up without the user.
+- [ ] Combat variant (user idea): damage as 2d6 around the enemy base damage (adjusted up/down), with fumble (natural 1) and critical hit (natural 20); keep rounds alternating player then enemy; numbers stay in `combat_tuning.py`.
+- [ ] `attack` with no enemy gives the generic message; write a specific one.
+- [ ] Defeat uses the existing `trapped` ending text (gate G3 for a new text).
+- [ ] Idle disconnect shows no `NO CARRIER` text.
+- [ ] Baud rate is set only by flag or `BAUD`; no in-game command.
