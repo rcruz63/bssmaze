@@ -53,9 +53,20 @@ uv sync
 make check          # ruff, mypy --strict, pytest + hypothesis, repo rules
 cp .env.example .env   # optional: LLM_PROVIDER and model ids; works offline without it
 ```
-Planned: `uv run telnet-tales` then `telnet localhost 2323` (or `nc localhost 2323`),
-and the web client against a local HTTP handler. Deploy: `sam build && sam deploy`
+Telnet (local only): see below. Planned: the web client against a local HTTP handler. Deploy: `sam build && sam deploy`
 (see [`docs/despliegue-aws.md`](docs/despliegue-aws.md); `make package` arrives with task 14.3).
+
+## Telnet server (local only, for the video demo)
+```bash
+make telnet                                   # 127.0.0.1:2323 at 2400 baud
+make telnet BAUD=9600 PORT=2400               # other speed or port
+uv run python -m telnet_tales.server.telnet --port 2323 --baud off   # no pacing
+telnet localhost 2323     # or: nc localhost 2323   (login guest / guest, dev only)
+```
+It listens on 127.0.0.1 only and is never deployed. `--baud 0` or `off` turns the line-speed
+pacing off. Options: `--saves DIR`, `--max-sessions N`, `--idle SECONDS`, `--seed N`.
+Set `WEB_USER` and `WEB_PASSWORD` to change the login. Details (Spanish):
+[`docs/telnet-local.es.md`](docs/telnet-local.es.md).
 
 ## Play locally (first playable turn)
 ```bash

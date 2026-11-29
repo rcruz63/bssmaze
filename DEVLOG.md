@@ -71,6 +71,14 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Local Telnet server and baud throttle (tasks 8-9)
+**What happened:** the user said "Adelante con la Tarea 8 y la 9" (G1 lifted for these two only). A Kiro Crew
+worker added `server/telnet.py` (telnetlib3 5.0.3, 127.0.0.1 only, session cap, idle timeout, password echo off)
+and `render/throttle.py` (8N1, 10 bits per byte). Both ride on the same session facade. Loopback tests and a
+hypothesis property (P10) pass; no counterexample. At 2400 baud the 280-byte login screen took 1.44 s on a real socket.
+**Why it matters:** the demo video can show a real `telnet` call at modem speed.
+**What we learned:** telnetlib3 waits 4 s for negotiation by default, which `nc` never answers; `connect_maxwait` fixes it.
+
 ### 2026-11-29 - [crew] Playtest fixes and gate G1 lifted for tasks 8-9
 **What happened:** the user played `scripts/play_local.py` and asked for three fixes: `/restart`
 (wipes the save, new game on the same handle), a `help` that lists the `/` settings, and no

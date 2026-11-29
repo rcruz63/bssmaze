@@ -70,16 +70,16 @@ Dec is buffer for submission (deadline 4 Dec).
   - [x] 7.5 `server/schema.py`: `CommandRequest` / `CommandResponse` (`extra="forbid"`, 200-char text cap) (R7.8)
   - [x] DEVLOG entry added
   - Verify: `make check` (facade tested with `MemoryStore`, no sockets)
-- [ ] 8. Telnet server (local only, never deployed, ADR 0010)
-  - [ ] 8.1 `server/telnet.py`: telnetlib3 shell adapter (add dependency with `uv add telnetlib3`), ADR 0003 (R7.1)
-  - [ ] 8.2 Session cap and idle timeout (R7.3)
-  - [ ] 8.3 Loopback integration test with `asyncio.open_connection`
-  - [ ] DEVLOG entry added
+- [x] 8. Telnet server (local only, never deployed, ADR 0010)
+  - [x] 8.1 `server/telnet.py`: telnetlib3 shell adapter (add dependency with `uv add telnetlib3`), ADR 0003 (R7.1)
+  - [x] 8.2 Session cap and idle timeout (R7.3)
+  - [x] 8.3 Loopback integration test with `asyncio.open_connection`
+  - [x] DEVLOG entry added
   - Verify: `make check`; manual `nc localhost 2323`
-- [ ] 9. Baud throttle (local Telnet; the browser paces itself in 14.4)
-  - [ ] 9.1 `render/throttle.py` with injectable clock (R6.4, R6.6) - P10
-  - [ ] 9.2 Wire into the Telnet writer, config via env; test that throttled and unthrottled bytes are equal (R6.6)
-  - [ ] DEVLOG entry added
+- [x] 9. Baud throttle (local Telnet; the browser paces itself in 14.4)
+  - [x] 9.1 `render/throttle.py` with injectable clock (R6.4, R6.6) - P10
+  - [x] 9.2 Wire into the Telnet writer, config via env; test that throttled and unthrottled bytes are equal (R6.6)
+  - [x] DEVLOG entry added
   - Verify: `make check`
 
 ## Day 3 - Sun 29 Nov: combat, state stores, LLM chain, carrier drop
