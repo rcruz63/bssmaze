@@ -9,6 +9,7 @@ const BANNER = [
   "Trying 192.168.0.1...",
   "Connected to bbs.telnettales.example.",
   "Escape character is '^]'.",
+  "(Too slow? Type /baud off to skip the modem.)",
 ];
 const PROMPTS = { user: "Username: ", pass: "Password: ", play: "> " };
 const HANG_UP_HINT = "\r\nPress ENTER or type ATDT to redial.\r\n";

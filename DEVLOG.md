@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] Full-story playtest at 2400 and 9600 baud (task 15.2)
+**What happened:** `scripts/playtest_baud.py` plays the winning path in process (login, handle, menu, the lantern, the skeleton, the iron key, the ghost, the exit) and counts the bytes of every screen. A line sends 10 bits per byte. Numbers from a real run: **7060 bytes** in total (21 steps); at **2400 baud that is 29 s, at 9600 baud 7 s**. The intro alone (title screen, login, handle with bulletins and menu, first room: 2387 bytes) takes **9.9 s at 2400** and **2.5 s at 9600**. A test fails if the intro goes over 12 s at 2400 or the whole run over 15 s at 9600. We kept 2400 as the default, because the slow modem is the joke, and added a visible hint for judges: the page and the first lines of the terminal say `type /baud off to skip the modem` (the command already existed).
+**Why it matters:** a judge who waits 10 s with no clue may leave; now the way out is on the screen.
+**What we learned:** measure the bytes before deciding a pace; the title art costs about 4 s at 2400.
+
 ### 2026-11-29 - [crew] Polish: title screen, rotating bulletins, `map` command (task 15.1)
 **What happened:** the login now shows a boxed ghost and title, then the project tagline. Eight short bulletins rotate by the session seed (two shown, never the same two in a row of seeds, all eight come up over 8 seeds). A new `map` command draws only the rooms you have visited, with `<Room>` for where you are and `[?]` for a room whose exit you have already seen. The engine keeps a `visited` set (new field, old saves still load); the story file only gained a grid spot and a short label per room, no story text changed. Hidden exits and unvisited rooms are never drawn (tests check the map against the story). `map` costs no turn and changes no state. A hypothesis property (P18) checks that `visited` only grows and always holds the room you are in. Goldens changed on purpose.
 **Why it matters:** the first screen is the first impression, and the map helps judges who get lost in the maze without spoiling it.

@@ -76,3 +76,9 @@ def test_javascript_unit_tests_pass_under_node() -> None:
         check=False,
     )
     assert done.returncode == 0, done.stdout[-2000:]
+
+
+def test_baud_hint_is_visible_on_the_page_and_in_the_banner() -> None:
+    # Sin pista, un juez a 2400 baudios espera ~10 s antes del menú (playtest_baud.py).
+    assert "/baud off" in (STATIC / "index.html").read_text(encoding="utf-8")
+    assert "/baud off" in (STATIC / "terminal.js").read_text(encoding="utf-8")
