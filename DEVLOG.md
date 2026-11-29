@@ -71,6 +71,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-11-29 - [crew] LLM chain proven inside the Lambda handler (task 14.2 addendum)
+**What happened:** the P2 report noted that nobody built the LLM chain from the environment outside tests. The handler already did it through one factory (`build_runtime`: `LLM_PROVIDER`, `LLM_DISABLED`, `BEDROCK_MODEL_ID`, caps, and the DynamoDB daily counter); `make web` uses the same factory and stays offline unless the variable says otherwise. A Kiro Crew worker added tests with a fake Bedrock model: it is used and counted in the daily budget; an error falls back to offline and the game goes on; `LLM_DISABLED=1`, an empty or `offline` provider, and a daily cap of 0 make zero calls; a cap of 2 allows exactly 2; the session cap is read from the environment. No hypothesis failure.
+**Why it matters:** the wallet protection is now tested on the path the deployed demo uses, not only in the narrator unit tests.
+**What we learned:** wire once, test where it is wired.
+
 ### 2026-11-29 - [crew] Telnet and web send the same bytes (task 14.7)
 **What happened:** a Kiro Crew worker added `tests/server/test_transport_parity.py`. The same seed and the same nine commands go once through the local Telnet server (raw mode, loopback) and once through the Lambda handler. After removing the Telnet-only raw note, the two byte streams are equal, with no Telnet control bytes. The web stream is also pinned in a golden file. P14 holds; no hypothesis failure.
 **Why it matters:** a judge on the web sees exactly what a Telnet purist sees, so the demo is a fair test of the game.

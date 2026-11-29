@@ -61,3 +61,13 @@ def test_server_binds_loopback_only() -> None:
         assert server.server_address[0] == "127.0.0.1"
     finally:
         server.server_close()
+
+
+def test_make_web_uses_the_env_factory_and_defaults_to_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert serve_web.local_runtime(tmp_path).context.llm is None
+    monkeypatch.setenv("LLM_PROVIDER", "bedrock")
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "fake-model")
+    assert serve_web.local_runtime(tmp_path).context.llm is not None

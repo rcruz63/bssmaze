@@ -7,7 +7,7 @@ make web PORT=8081  # otro puerto
 ```
 `scripts/serve_web.py` sirve `static/` y envía `POST /api/command` al mismo manejador Lambda
 (`telnet_tales.server.lambda_handler`) dentro del proceso. Guardados en archivos temporales,
-narrador offline (poner `LLM_PROVIDER=bedrock` solo si se quiere gastar). Solo escucha en
+narrador offline (la misma fábrica de entorno que la Lambda: poner `LLM_PROVIDER=bedrock` y `BEDROCK_MODEL_ID` solo si se quiere gastar). Solo escucha en
 127.0.0.1. No es el producto desplegado: es para ver y tocar la pantalla.
 
 Qué mirar: banner falso de Telnet, pantalla de login, clave sin eco, ritmo de 2400 baudios
