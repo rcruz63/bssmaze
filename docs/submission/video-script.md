@@ -38,17 +38,17 @@ on screen.
 ## Storyboard
 | Time | Picture | Voice-over |
 |---|---|---|
-| 0:00-0:10 | Black screen (iMovie), typed title `ATDT 555-0199`, then cut to the screen recording: `CONNECT 2400` and the title screen drawing slowly. Optional modem sound | "1987. You dial a stranger's computer. The line screeches. Welcome to The Telnet Tales." |
-| 0:10-0:25 | Editor: `.kiro/` tree. Open `specs/telnet-tales/requirements.md` (EARS), `design.md` (P1-P17), `tasks.md` | "We built it spec first with Kiro: EARS requirements, 17 correctness properties, ordered tasks." |
-| 0:25-0:40 | `.kiro/steering/architecture-golden-rule.md`, then `.kiro/hooks/` list, then `DEVLOG.md` top entries | "Steering says the LLM never changes the game. Seven hooks guard the repo." |
-| 0:40-0:56 | Kiro Crew chat with Mate and the worker sessions, then `.kiro/steering/human-gates.md`, then a `[crew]` entry in `DEVLOG.md` | "A Kiro Crew bot, Mate, ran the build. One worker per task. It re-checked every done. Human gates stopped it until I said go." |
-| 0:56-1:12 | Real Telnet at 2400 baud. Login, handle, bulletins, menu `1`, `look`, `go north`, `take lantern`, `map` | "Real Telnet at 2400 baud. The map shows only rooms you visited." |
-| 1:12-1:25 | Same call: `go east`, `go north`, `go north`, `answer keyboard` (hidden exit `hatch` appears), `go hatch`, `go east`. The skeleton appears: stop there | "Free text goes to the narrator, but the engine decides. A riddle opens a hidden exit." |
-| 1:25-1:43 | Tab 4 at 9600, new handle: `go north`, `take lantern`, `go down`, `go east`, then `attack`, `attack` | "Combat is dice only, owned by the Python engine. The model only colors the text." |
-| 1:43-2:06 | Type `/drop` (dev only). Screen: static, `+++ATH0`, `NO CARRIER`, closed. Reconnect: login, same handle, `1`: "Carrier restored", same round | "The SysOp drops your carrier. In the real game it is random: 8% each combat round. Today I force it. Call back, and the same round resumes." |
-| 2:06-2:24 | Browser: demo URL, Amber/Green button, login, `1`, `/baud off`, a move | "The same game runs on AWS in a web terminal." |
-| 2:24-2:32 | Mermaid diagram from README (architecture) | "The model proposes, the engine disposes." |
-| 2:32-2:45 | Tab 5: `make test` ends with `457 passed`. Then logo/title card with repo and demo URL | "457 tests, property tests included. Try it, and pray the SysOp doesn't drop your carrier." |
+| 0:00-0:10 | Black screen (iMovie), typed title `ATDT 555-0199`, then cut to the screen recording: `CONNECT 2400` and the title screen drawing slowly. Optional modem sound | *"1987 nineteen eighty-seven. You dial a stranger's computer. The line screeches. Welcome to The Telnet Tales."* |
+| 0:10-0:25 | Editor: `.kiro/` tree. Open `specs/telnet-tales/requirements.md` (EARS), `design.md` (P1-P17), `tasks.md` | *"We built it spec first with Kiro: EARS requirements, 17 correctness properties, ordered tasks."* |
+| 0:25-0:40 | `.kiro/steering/architecture-golden-rule.md`, then `.kiro/hooks/` list, then `DEVLOG.md` top entries | *"Steering says the LLM never changes the game. Seven hooks guard the repo."* |
+| 0:40-0:56 | Kiro Crew chat with Mate and the worker sessions, then `.kiro/steering/human-gates.md`, then a `[crew]` entry in `DEVLOG.md` | *"A Kiro Crew bot, Mate, ran the build. One worker per task. It re-checked every done. Human gates stopped it until I said go."* |
+| 0:56-1:12 | Real Telnet at 2400 baud. Login, handle, bulletins, menu `1`, `look`, `go north`, `take lantern`, `map` | *"Real Telnet at 2400 baud. The map shows only rooms you visited."* |
+| 1:12-1:25 | Same call: `go east`, `go north`, `go north`, `answer keyboard` (hidden exit `hatch` appears), `go hatch`, `go east`. The skeleton appears: stop there | *"Free text goes to the narrator, but the engine decides. A riddle opens a hidden exit."* |
+| 1:25-1:43 | Tab 4 at 9600, new handle: `go north`, `take lantern`, `go down`, `go east`, then `attack`, `attack` | *"Combat is dice only, owned by the Python engine. The model only colors the text."* |
+| 1:43-2:06 | Type `/drop` (dev only). Screen: static, `+++ATH0`, `NO CARRIER`, closed. Reconnect: login, same handle, `1`: "Carrier restored", same round | *"The SysOp drops your carrier. In the real game it is random: 8% each combat round. Today I force it. Call back, and the same round resumes."* |
+| 2:06-2:24 | Browser: demo URL, Amber/Green button, login, `1`, `/baud off`, a move | *"The same game runs on AWS in a web terminal."* |
+| 2:24-2:32 | Mermaid diagram from README (architecture) | *"The model proposes, the engine disposes."* |
+| 2:32-2:45 | Tab 5: `make test` ends with `457 passed`. Then logo/title card with repo and demo URL | *"457 tests, property tests included. Try it, and pray the SysOp doesn't drop your carrier."* |
 
 Narration is 166 words over 165 s (about 60 words per minute; the densest scene is
 0:40-0:56 at 24 words in 16 s). Read it aloud once before recording.
