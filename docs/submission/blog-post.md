@@ -34,6 +34,22 @@ every agent session started with it.
   and correction went into a `[crew]` entry in the DEVLOG, including the times I
   corrected the crew.
 
+## Kiro Crew: a conductor that does not trust "done"
+A Kiro Crew bot named Mate conducted the build. It split the work into items and gave
+each one to its own worker session. Workers drafted the specs, steering and hooks, and
+wrote the code. Mate kept every item in a work ledger, and it checked each "done" itself:
+an independent acceptance evaluator, plus a fresh run of `make check`. One worker
+reported green. The second run failed with an intermittent bug: a line of 81 columns in
+CP437 mode, found by a property test. The item went back and was fixed.
+
+The human gates are a steering file (`.kiro/steering/human-gates.md`). The agent stops
+before the first playable turn, combat, story tone, AWS deploys and the submission, until
+I say go. Later I lifted the gates and let it run for hours while I was away, with limits
+written down: no credentials only I have, a spend cap, no deletes, no push to `main`.
+It paused when I asked (VPN). It also hit two security policies, an S3 upload and a text
+about git push, and it did not work around them. I ran the upload myself. The product
+decisions stayed mine: category, architecture rules, Gemini and AWS, the humor, the riddle.
+
 ## The bugs the tests found
 Property-based tests with `hypothesis` paid for themselves:
 - The 80-column rule broke on a **soft hyphen**: hypothesis shrank it to `"00\u00ad"` at

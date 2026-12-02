@@ -7,8 +7,9 @@ English, captions on. Total 165 s.
 - **Music and sound effects must be royalty-free** (your own, CC0, or the YouTube Audio
   Library). A modem handshake sound from a free library is fine. No copyrighted songs.
 - Screen 1920x1080, terminal font 20 pt or more, dark theme, notifications off.
-- Record with QuickTime or OBS, then cut. Export mp4, upload to YouTube as public or
-  unlisted. Check the length is under 3:00 on the upload page.
+- Record with QuickTime, then cut in iMovie (step by step in
+  `video-recording-guide.md`). Export mp4, upload to YouTube as **PUBLIC** (the rules say
+  "publicly visible"; unlisted is risky). Check the length is under 3:00 on the upload page.
 - Do the dry run once with `make telnet BAUD=2400` so the pauses are real.
 
 ## Commands to have ready (separate terminal tabs)
@@ -31,15 +32,18 @@ Browser tab: <DEMO_URL>, already logged out. Credentials in a password manager, 
 | Time | Picture | Voice-over |
 |---|---|---|
 | 0:00-0:10 | Black screen, modem handshake sound (royalty-free), then `ATDT 555-0199`, `CONNECT 2400`, the title screen drawing slowly | "1987. You dial a stranger's computer. The line screeches. Welcome to The Telnet Tales." |
-| 0:10-0:30 | Editor: `.kiro/` tree. Open `specs/telnet-tales/requirements.md` (EARS), `design.md` (P1-P17), `tasks.md` | "We built it spec first with Kiro: EARS requirements, 17 correctness properties, ordered tasks." |
-| 0:30-0:45 | `.kiro/steering/architecture-golden-rule.md`, then `.kiro/hooks/` list, then `DEVLOG.md` top entries | "Steering says the LLM never changes the game. Seven hooks run real scripts on every save. The DEVLOG tells the truth, including the bugs." |
-| 0:45-1:05 | Tab 3: real `telnet localhost 2323` at 2400 baud. Login, handle, bulletins, menu `1`, `look`, `go north`, `take lantern`, `map` | "This is real Telnet at 2400 baud. The text arrives as fast as a 1987 modem. The map shows only rooms you visited." |
-| 1:05-1:20 | `go east`, `go north`, `go north`, type `answer keyboard` at the hatch (hidden exit appears), then `go hatch`, `go east` | "Free text goes to the narrator, but the engine decides. A riddle opens a hidden exit." |
-| 1:20-1:40 | Tab 4 at 9600 (fresh game: `go north`, `take lantern`, `go down`, `go east`), skeleton fight: `attack`, `attack` | "Combat is dice only, seeded, and owned by the Python engine. The model only colors the text." |
-| 1:40-2:05 | Type `/drop`. Screen: noise, `+++ATH0`, `NO CARRIER`, closed. Reconnect: login, same handle, `1`: "Carrier restored", same round | "The signature feature: the SysOp drops your carrier. The engine saves the state. Call back and the same round resumes." |
-| 2:05-2:25 | Browser: demo URL, amber/green switch, login, `1`, `/baud off`, a move | "The same game runs in a CRT web terminal on AWS: CloudFront, Lambda, DynamoDB. Same bytes as Telnet, tested." |
-| 2:25-2:35 | Mermaid diagram from README (architecture) | "Browser or Telnet, one session facade, one engine. The model proposes, the engine disposes." |
-| 2:35-2:50 | Tab 5: `make check` finishing green: "451 passed". Then logo/title card with repo and demo URL | "451 tests, property tests included. Try it, and pray the SysOp doesn't drop your carrier." |
+| 0:10-0:25 | Editor: `.kiro/` tree. Open `specs/telnet-tales/requirements.md` (EARS), `design.md` (P1-P17), `tasks.md` | "We built it spec first with Kiro: EARS requirements, 17 correctness properties, ordered tasks." |
+| 0:25-0:40 | `.kiro/steering/architecture-golden-rule.md`, then `.kiro/hooks/` list, then `DEVLOG.md` top entries | "Steering says the LLM never changes the game. Seven hooks check every save." |
+| 0:40-0:56 | Kiro Crew chat with Mate and the worker sessions, then `.kiro/steering/human-gates.md`, then a `[crew]` entry in `DEVLOG.md` | "A Kiro Crew bot, Mate, ran the build. One worker per task. It re-checked every done. Human gates stopped it until I said go." |
+| 0:56-1:12 | Real `telnet localhost 2323` at 2400 baud. Login, handle, bulletins, menu `1`, `look`, `go north`, `take lantern`, `map` | "Real Telnet at 2400 baud. The map shows only rooms you visited." |
+| 1:12-1:25 | `go east`, `go north`, `go north`, type `answer keyboard` at the hatch (hidden exit appears), then `go hatch`, `go east` | "Free text goes to the narrator, but the engine decides. A riddle opens a hidden exit." |
+| 1:25-1:43 | Tab 4 at 9600 (fresh game: `go north`, `take lantern`, `go down`, `go east`), skeleton fight: `attack`, `attack` | "Combat is dice only, owned by the Python engine. The model only colors the text." |
+| 1:43-2:06 | Type `/drop` (dev only). Screen: noise, `+++ATH0`, `NO CARRIER`, closed. Reconnect: login, same handle, `1`: "Carrier restored", same round | "The SysOp drops your carrier. In the real game it is random: 8% each combat round. Today I force it. Call back, and the same round resumes." |
+| 2:06-2:24 | Browser: demo URL, amber/green switch, login, `1`, `/baud off`, a move | "The same game runs on AWS in a web terminal." |
+| 2:24-2:32 | Mermaid diagram from README (architecture) | "The model proposes, the engine disposes." |
+| 2:32-2:45 | Tab 5: `make check` finishing green: "451 passed". Then logo/title card with repo and demo URL | "451 tests, property tests included. Try it, and pray the SysOp doesn't drop your carrier." |
+
+Narration is about 163 words. Read it aloud once before recording.
 
 ## Tips
 - If something is slow on camera, speed up the clip in the editor; do not drop the real

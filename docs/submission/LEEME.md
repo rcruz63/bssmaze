@@ -6,6 +6,7 @@ Todo lo que va a Devpost está en inglés. Este índice está en español.
 |---|---|
 | `devpost.md` | Todos los campos del formulario de Devpost, listos para pegar |
 | `testing-instructions.md` | Campo *testing instructions* (solo jueces). Lleva `<USER>` y `<PASSWORD>`: pon los valores reales de `~/.telnet_tales/demo-credentials.txt` solo en Devpost |
+| `video-recording-guide.md` | **Empieza aquí para el vídeo.** Guía paso a paso en español: QuickTime, preparación, clips, voz, iMovie y YouTube |
 | `video-script.md` | Guion del vídeo (menos de 3:00), comandos y consejos de grabación |
 | `blog-post.md` | Entrada de blog (premio Bonus Blog). Publícala en dev.to, Medium o Hashnode |
 | `social-post.md` | Tres textos que empiezan con `#KiroweenHackathon26` (premio Social Blitz) |
@@ -19,7 +20,7 @@ Todo lo que va a Devpost está en inglés. Este índice está en español.
 5. Confirmar el correo de SNS ("Subscription Confirmation") para que las alarmas avisen.
 6. Abrir una pull request de `feature/kiro_config` a `main` y fusionarla tú. Comprobar que `main` sigue teniendo `.kiro/` y `LICENSE`.
 7. Comprobar en GitHub que el repositorio es público y que *About* muestra la licencia MIT (hoy responde 200 sin login).
-8. Grabar el vídeo con `video-script.md` (música y efectos libres de derechos) y subirlo a YouTube.
+8. Grabar el vídeo con `video-recording-guide.md` y `video-script.md` (música y efectos libres de derechos) y subirlo a YouTube en **Público** (no "no listado"), siguiendo `video-recording-guide.md`.
 9. Publicar el blog y una publicación social; guardar sus enlaces.
 10. Rellenar los enlaces en `devpost.md`, pegar el login en *testing instructions* y enviar. Tu meta: lunes 1 dic. Plazo máximo: jueves 4 dic, 23:00 (GMT+1).
 
