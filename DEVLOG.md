@@ -72,6 +72,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-12-02 - [crew] Telnet prompts drifted to the right
+**What happened:** while rehearsing the video, the user saw `Password:` start far to the right. A worker reproduced it with the real macOS `telnet` in a pty: after each typed line the client echoes only a line feed, so the next text starts where the typing ended. This hit every reply, not only the login. The Telnet channel now sends a carriage return first when it writes right after a client line. Raw mode, the web, the Lambda and the engine are untouched, so the parity test stays equal.
+**Why it matters:** the login is the first thing on screen in the video.
+**What we learned:** a real client can differ from our fake ones; drive the real one in a pty before calling a transport done.
+
 ### 2026-12-02 - [crew] Video guides checked by running every command
 **What happened:** a Kiro Crew worker ran each scene's commands against the local server and fixed the guides. Found: `ATDT` is not printed by the game; scenes 6 and 7 end in the skeleton fight; two servers clash on port 2323; `telnet localhost` prints an IPv6 refusal; `make check` ends on script lines, not the test count; scene 5 needs about 13 s of line time at 2400 baud; the clone folder is `bssmaze`. New: recording-day file and English captions (`.srt`).
 **Why it matters:** the user records from these pages, so a wrong step costs a take.
