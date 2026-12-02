@@ -1,7 +1,7 @@
 # Devpost submission: every field
 
 Paste each block into the matching Devpost field. Fill the placeholders in `<...>`
-at the end. Facts were checked against the repo on 2026-11-29 (451 tests, 13 story
+at the end. Facts were checked against the repo on 2026-11-29 (457 tests, 13 story
 rooms, 7 hooks, 13 steering files).
 
 ## Project name
@@ -93,7 +93,7 @@ Evidence: `[crew]` entries in `DEVLOG.md`.
 
 ## Accomplishments that we're proud of
 - A fair game where the model has no way to change a number, and a test suite
-  (451 tests, with property tests) that shows it.
+  (457 tests, with property tests) that shows it.
 - The carrier drop: a random disconnect that is decided by the seeded engine, saved,
   and resumed exactly.
 - One DEVLOG that tells the truth, including the bugs the property tests found.

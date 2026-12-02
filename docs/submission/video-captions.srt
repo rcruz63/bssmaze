@@ -1,0 +1,103 @@
+1
+00:00:00,300 --> 00:00:04,229
+1987. You dial a stranger's computer.
+
+2
+00:00:04,329 --> 00:00:06,243
+The line screeches.
+
+3
+00:00:06,343 --> 00:00:09,600
+Welcome to The Telnet Tales.
+
+4
+00:00:10,300 --> 00:00:24,600
+We built it spec first with Kiro: EARS
+requirements, 17 correctness properties,
+ordered tasks.
+
+5
+00:00:25,300 --> 00:00:34,062
+Steering says the LLM never changes the
+game.
+
+6
+00:00:34,162 --> 00:00:39,600
+Seven hooks guard the repo.
+
+7
+00:00:40,300 --> 00:00:45,333
+A Kiro Crew bot, Mate, ran the build.
+
+8
+00:00:45,433 --> 00:00:47,900
+One worker per task.
+
+9
+00:00:48,000 --> 00:00:50,467
+It re-checked every done.
+
+10
+00:00:50,567 --> 00:00:55,600
+Human gates stopped it until I said go.
+
+11
+00:00:56,300 --> 00:01:02,617
+Real Telnet at 2400 baud.
+
+12
+00:01:02,717 --> 00:01:11,600
+The map shows only rooms you visited.
+
+13
+00:01:12,300 --> 00:01:19,950
+Free text goes to the narrator, but the
+engine decides.
+
+14
+00:01:20,050 --> 00:01:24,600
+A riddle opens a hidden exit.
+
+15
+00:01:25,300 --> 00:01:35,640
+Combat is dice only, owned by the Python
+engine.
+
+16
+00:01:35,740 --> 00:01:42,600
+The model only colors the text.
+
+17
+00:01:43,300 --> 00:01:47,348
+The SysOp drops your carrier.
+
+18
+00:01:47,448 --> 00:01:56,474
+In the real game it is random: 8% each
+combat round.
+
+19
+00:01:56,574 --> 00:01:59,793
+Today I force it.
+
+20
+00:01:59,893 --> 00:02:05,600
+Call back, and the same round resumes.
+
+21
+00:02:06,300 --> 00:02:23,600
+The same game runs on AWS in a web
+terminal.
+
+22
+00:02:24,300 --> 00:02:31,600
+The model proposes, the engine disposes.
+
+23
+00:02:32,300 --> 00:02:36,333
+457 tests, property tests included.
+
+24
+00:02:36,433 --> 00:02:44,600
+Try it, and pray the SysOp doesn't drop
+your carrier.

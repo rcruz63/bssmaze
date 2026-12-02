@@ -18,7 +18,7 @@ Kiro credits request closes Tue 1 Dec, 12:00 Pacific (21:00 Spain).
 | 9 | Text description | DONE (draft) | `docs/submission/devpost.md`. Fill the link placeholders. |
 | 10 | Demo video < 3 min on YouTube | USER ACTION | Script in `docs/submission/video-script.md`. Record, check the length, upload as PUBLIC (the rules say publicly visible; unlisted is risky), paste the link. Step by step: `video-recording-guide.md`. Music and sound effects must be royalty-free. |
 | 11 | README with quickstart, diagram, Kiro usage, screenshots | DONE | `README.md`, images in `docs/img/` (SVG captures of real output). |
-| 12 | `make check` green on a fresh clone | DONE | Fresh `git clone --no-hardlinks`, `uv sync`, `make check`: 450 passed, 1 skipped (the packaging test needs `make package`). |
+| 12 | `make check` green on a fresh clone | DONE | Fresh `git clone --no-hardlinks`, `uv sync`, `make check`: 450 passed, 1 skipped (the packaging test needs `make package`) on 2026-11-29. On the main checkout with `dist/` present, `make check` now gives 457 passed. |
 
 ## Bonus prizes
 | Prize | Status | Action |
