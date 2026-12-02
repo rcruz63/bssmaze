@@ -22,6 +22,7 @@ from telnet_tales.server.auth import AuthConfig
 from telnet_tales.server.context import SessionContext, load_default_story
 from telnet_tales.server.file_store import FileStore
 from telnet_tales.server.line_call import LineChannel, run_call
+from telnet_tales.server.modem_banner import connect_banner
 from telnet_tales.server.raw_channel import RawChannel
 from telnet_tales.server.state import StateStore
 from telnet_tales.server.telnet_channel import TelnetChannel, as_telnet_streams
@@ -65,6 +66,7 @@ class TelnetService:
 
     async def shell(self, reader: object, writer: object) -> None:
         channel = self._channel(reader, writer)
+        await channel.write(connect_banner(self._baud))  # Primera línea, antes de todo.
         if self._active >= self._max_sessions:
             await channel.write(translate("login.busy") + "\r\n")
             return channel.close()

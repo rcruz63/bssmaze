@@ -22,6 +22,7 @@ SCRIPT = ["ana", "1", "look", "go north", "take lantern", "inventory", "help", "
 USER_PROMPT = translate("login.user_prompt") + " "
 PASSWORD_PROMPT = translate("login.password_prompt") + " "
 PLAY_PROMPT = "> "
+BANNER = b"CONNECT\r\n"  # Banner de transporte del Telnet local (baud 0 en la prueba).
 RAW_NOTE = f"[{translate('login.raw_note')}]\r\n"
 
 
@@ -65,8 +66,9 @@ async def telnet_stream() -> bytes:
         writer.write("".join(f"{line}\r\n" for line in lines).encode())
         received = await asyncio.wait_for(reader.read(), 10)  # Hasta que el servidor cuelga.
         writer.close()
-    assert received.startswith(RAW_NOTE.encode())
-    return received[len(RAW_NOTE) :]
+    # El banner `CONNECT` y el aviso raw son de transporte: la paridad se compara después.
+    assert received.startswith(BANNER + RAW_NOTE.encode())
+    return received[len(BANNER) + len(RAW_NOTE) :]
 
 
 def telnet_bytes() -> bytes:

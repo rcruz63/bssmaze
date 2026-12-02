@@ -93,9 +93,10 @@ docs/        Spanish docs, ADRs, screenshots
 ## Quickstart
 ```bash
 uv sync
-make check          # ruff, mypy --strict, pytest + hypothesis, repo rules (451 tests)
+make check          # ruff, mypy --strict, pytest + hypothesis, repo rules (457 tests)
 make telnet         # local Telnet on 127.0.0.1:2323 at 2400 baud; login guest / guest
 telnet localhost 2323     # or: make telnet-raw  and  nc localhost 2323
+# The local Telnet greets like a modem: first line is `CONNECT 2400` (plain `CONNECT` if BAUD=0).
 make web            # CRT web terminal on http://127.0.0.1:8080 (guest / guest)
 ```
 Everything works offline with no API key. To try the LLM narrator copy `.env.example`
