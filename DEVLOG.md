@@ -72,6 +72,11 @@ Brief, no secrets, no raw chat dumps. Rules: [`devlog.md`](.kiro/steering/devlog
 ## Log
 Newest first.
 
+### 2026-12-02 - [crew] Video guides checked by running every command
+**What happened:** a Kiro Crew worker ran each scene's commands against the local server and fixed the guides. Found: `ATDT` is not printed by the game; scenes 6 and 7 end in the skeleton fight; two servers clash on port 2323; `telnet localhost` prints an IPv6 refusal; `make check` ends on script lines, not the test count; scene 5 needs about 13 s of line time at 2400 baud; the clone folder is `bssmaze`. New: recording-day file and English captions (`.srt`).
+**Why it matters:** the user records from these pages, so a wrong step costs a take.
+**What we learned:** a guide is code for a person; run it before you ship it.
+
 ### 2026-12-02 - [crew] Local Telnet says `CONNECT 2400` like a modem
 **What happened:** a Kiro Crew worker made the local Telnet server (normal and `--raw`) print `CONNECT <baud>` as the very first line, then the title screen. With pacing off it prints plain `CONNECT`. It is a transport banner, so the web page and the Lambda are untouched. The parity test now compares the bytes after the banner.
 **Why it matters:** the video scene "dial, CONNECT 2400, title draws slowly" now happens for real.

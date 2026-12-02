@@ -34,13 +34,14 @@ the offline narrator is on, which is by design.
 ## Option B: real Telnet on your machine (local)
 Real Telnet is not deployed (the cloud demo has no raw TCP port). To see it:
 ```bash
-git clone <GITHUB_REPO_URL> && cd bbsmaze
+git clone <GITHUB_REPO_URL> && cd bssmaze
 uv sync
 make telnet                 # 127.0.0.1:2323 at 2400 baud
-telnet localhost 2323       # login: guest / guest (local dev only)
+telnet 127.0.0.1 2323       # login: guest / guest (local dev only)
+# The first line you see from the game is `CONNECT 2400`, like a modem.
 ```
 No `telnet` on macOS? `brew install telnet`, or run `make telnet-raw` and use
-`nc localhost 2323` (it shows your password while you type; that is `nc`, not the game).
+`nc 127.0.0.1 2323` (it shows your password while you type; that is `nc`, not the game).
 Add `BAUD=0` to skip the modem pacing: `make telnet BAUD=0`.
 
 To force the carrier drop at once: `TELNET_TALES_DEV=1 make telnet`, walk to the fight
@@ -48,5 +49,5 @@ To force the carrier drop at once: `TELNET_TALES_DEV=1 make telnet`, walk to the
 
 ## Option C: the tests
 ```bash
-uv sync && make check       # lint, mypy --strict, 451 tests, repo rules
+uv sync && make check       # lint, mypy --strict, 457 tests, repo rules
 ```
